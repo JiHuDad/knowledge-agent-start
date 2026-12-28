@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowledge Agent · 팀 킥오프 (요구사항 + 상위 설계)</title>
+  <link rel="stylesheet" href="assets/kickoff.css">
+</head>
+<body>
+  <div class="readbar" id="readbar"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <div class="brand-mark">KA</div>
+      <div>Knowledge Agent <small>· Team Kickoff Blueprint</small></div>
+    </a>
+    <div class="top-actions">
+      <button class="btn" id="btnCopyNotes">📋 내 생각·회의 메모 복사</button>
+      <button class="btn primary" id="btnPrint">🖨 인쇄 / PDF</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div id="kickoff-root"></div>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lb-panel">
+      <div class="lb-head">
+        <b id="lbTitle"></b>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="faint">ESC 또는 바깥 영역 클릭으로 닫기</span>
+          <button class="btn" id="lbClose">✕ 닫기</button>
+        </div>
+      </div>
+      <div class="lb-body" id="lbBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>이 킥오프 문서는 JavaScript가 필요합니다.</noscript>
+  <script src="assets/kickoff-diagrams.js"></script>
+  <script src="assets/kickoff.js"></script>
+</body>
+</html>

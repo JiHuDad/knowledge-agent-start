@@ -1,0 +1,70 @@
+# Copy to ./knowledge-agent.toml and adjust for your environment.
+
+[project]
+data_dir = "data"
+
+[llm]
+# Hybrid LLM: choose cloud ("claude" / "openai") or internal GPU ("openai-compat" for vLLM)
+# Start offline with "heuristic" during Week 1-4 development.
+enricher = "heuristic"
+model = "claude-opus-5-5"
+# Internal vLLM example:
+# enricher = "openai-compat"
+# base_url = "http://<gpu-server-ip>:8000/v1"
+# model = "qwen4"
+# max_context_tokens = 65536
+# input_budget_ratio = 0.62
+max_tokens = 16000
+max_concurrency = 4
+timeout_s = 120.0
+max_body_chars = 400000
+
+[agent]
+model = "claude-opus-5-5"
+max_turns = 200
+max_budget_usd = 20.0
+
+[[sources]]
+name = "fixtures"
+type = "fixtures"
+path = "tests/fixtures/confluence"
+exclude_labels = ["draft"]
+
+# Example internal Confluence script connector (T2):
+# [[sources]]
+# name = "confluence"
+# type = "skill-script"
+# command = ["python", "scripts/export_confluence.py", "--space", "{space}", "--since", "{since}"]
+# spaces = ["ENG"]
+# env_passthrough = ["CONFLUENCE_TOKEN"]
+
+[pipeline]
+stages = ["normalize", "parse-attachments", "pii", "enrich", "chunk", "link"]
+
+[pipeline.pii]
+mode = "mask"    # mask | redact
+
+[pipeline.chunk]
+max_chars = 2000
+overlap = 200
+
+[store]
+type = "sqlite"  # T4: upgrade to "sqlite-hybrid"
+
+[[sinks]]
+type = "git-wiki"
+repo_path = "data/knowledge-wiki"
+compiler = "heuristic-wiki"
+mode = "commit"
+
+# Track-owned feature settings live under [ext.<feature>] so config.py stays untouched.
+[ext.acquisition]
+retry_missing = 1
+fail_on_missing = true
+
+[ext.mcp_server]
+name = "knowledge-base"
+max_body_chars = 16000
+
+[ext.eval]
+k = 5

@@ -1,0 +1,13 @@
+{
+  "source": "confluence",
+  "external_id": "1003",
+  "title": "회고 템플릿 (작성중)",
+  "url": "https://wiki.example.internal/pages/1003",
+  "space_key": "ENG",
+  "version": 1,
+  "updated_at": "2026-12-01T10:00:00+09:00",
+  "labels": ["draft"],
+  "ancestors": ["Engineering Home", "SRE"],
+  "content_format": "markdown",
+  "body": "# 회고 템플릿\n\nTODO"
+}

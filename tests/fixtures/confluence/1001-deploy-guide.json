@@ -1,0 +1,14 @@
+{
+  "source": "confluence",
+  "external_id": "1001",
+  "title": "서비스 배포 가이드",
+  "url": "https://wiki.example.internal/pages/1001",
+  "space_key": "ENG",
+  "version": 7,
+  "updated_at": "2026-11-20T09:00:00+09:00",
+  "author": "platform-team",
+  "labels": ["deploy", "guide"],
+  "ancestors": ["Engineering Home", "Platform"],
+  "content_format": "storage",
+  "body": "<h1>개요</h1><p>이 문서는 <strong>payments-api</strong> 서비스를 운영 환경에 배포하는 절차를 설명합니다.</p><ac:structured-macro ac:name=\"toc\"><ac:parameter ac:name=\"maxLevel\">2</ac:parameter></ac:structured-macro><h2>사전 준비</h2><ul><li>배포 권한(<code>deployer</code> 그룹)</li><li>릴리스 노트 작성</li></ul><h2>배포 절차</h2><ol><li>릴리스 브랜치를 태깅합니다.</li><li>파이프라인을 실행합니다.</li></ol><ac:structured-macro ac:name=\"code\"><ac:parameter ac:name=\"language\">bash</ac:parameter><ac:plain-text-body><![CDATA[deployctl release payments-api --env prod]]></ac:plain-text-body></ac:structured-macro><h2>롤백</h2><p>문제가 생기면 <ac:link><ri:page ri:content-title=\"장애 대응 런북\" /></ac:link>을 따르세요.</p><ac:structured-macro ac:name=\"warning\"><ac:rich-text-body><p>금요일 18시 이후 배포 금지</p></ac:rich-text-body></ac:structured-macro><table><tbody><tr><th>환경</th><th>승인자</th></tr><tr><td>staging</td><td>팀 리드</td></tr><tr><td>prod</td><td>SRE</td></tr></tbody></table>"
+}

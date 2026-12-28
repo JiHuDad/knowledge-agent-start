@@ -1,0 +1,14 @@
+{
+  "source": "confluence",
+  "external_id": "1002",
+  "title": "장애 대응 런북",
+  "url": "https://wiki.example.internal/pages/1002",
+  "space_key": "ENG",
+  "version": 3,
+  "updated_at": "2024-03-02T10:00:00+09:00",
+  "author": "sre-team",
+  "labels": ["runbook", "incident"],
+  "ancestors": ["Engineering Home", "SRE"],
+  "content_format": "markdown",
+  "body": "# 장애 대응 런북\n\n장애 발생 시 온콜 담당자가 따르는 절차입니다.\n\n## 1. 탐지\n\n- 알람 채널 확인\n- 영향 범위 파악\n\n## 2. 완화\n\n- 최근 배포가 원인이면 즉시 롤백: `deployctl rollback <service>`\n- 트래픽 차단이 필요하면 SRE 호출\n\n## 3. 회고\n\n장애 종료 후 5영업일 이내 회고 문서를 작성합니다. 자세한 양식은 https://wiki.example.internal/pages/1003 참고."
+}
