@@ -1,0 +1,33 @@
+{
+  "ref": {"source": "docs", "path": "복합 문서.xlsx", "revision": "", "sha256": ""},
+  "status": "partial",
+  "blocks": [
+    {"loc": "sheet[본문]/A1", "kind": "cell", "text": "제목"},
+    {"loc": "sheet[본문]/C1", "kind": "cell", "text": "숨긴 열", "hidden": true},
+    {"loc": "sheet[본문]/A2", "kind": "cell", "text": "숨긴 행", "hidden": true},
+    {"loc": "sheet[본문]/A3", "kind": "cell", "text": "병합 시작", "row_span": 2, "col_span": 2},
+    {"loc": "sheet[보관]/A1", "kind": "cell", "text": "숨긴 시트 글", "hidden": true}
+  ],
+  "gaps": [
+    {"loc": "sheet[본문]/B3", "reason": "unsupported", "detail": "가려진 값"},
+    {"loc": "sheet[본문]/A4", "reason": "unsupported", "detail": "NOW()"},
+    {"loc": "sheet[본문]", "reason": "unknown_element", "detail": "mystery"},
+    {"loc": "sheet[본문]/A1", "reason": "external_ref", "detail": "https://example.invalid/a b"},
+    {"loc": "sheet[본문]/B6", "reason": "image", "detail": "배관 도면"},
+    {"loc": "sheet[본문]/A10", "reason": "chart", "detail": "압력 추이"},
+    {"loc": "sheet[본문]/A15", "reason": "diagram", "detail": "도형 글"},
+    {"loc": "sheet[본문]/A1", "reason": "unsupported", "detail": "다시 확인"},
+    {"loc": "document", "reason": "unsupported", "detail": "<?tool keep?>"}
+  ],
+  "source_values": [
+    {"source": "sheet[본문]", "value": "본문"},
+    {"source": "sheet[본문]/A4/f", "value": "NOW()"},
+    {"source": "sheet[본문]/merge[1]", "value": "A3:B4"},
+    {"source": "sheet[본문]/A1/hyperlink/@ref", "value": "A1"},
+    {"source": "sheet[본문]/A1/hyperlink/@tooltip", "value": " 바깥 "},
+    {"source": "sheet[본문]/A1/hyperlink/@target", "value": "https://example.invalid/a b"},
+    {"source": "sheet[보관]", "value": "보관"},
+    {"source": "sheet[보관]/@state", "value": "hidden"}
+  ],
+  "ignored": {"col": 1, "cols": 1, "drawing": 1, "part:package": 5}
+}

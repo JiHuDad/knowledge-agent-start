@@ -1,0 +1,28 @@
+{
+  "ref": {"source": "docs", "path": "설비 점검표.xlsx", "revision": "", "sha256": ""},
+  "status": "ok",
+  "blocks": [
+    {"loc": "sheet[점검]/A1", "kind": "cell", "text": "점검 항목", "row_span": 1, "col_span": 4},
+    {"loc": "sheet[점검]/A2", "kind": "cell", "text": "펌프 압력"},
+    {"loc": "sheet[점검]/B2", "kind": "cell", "text": "3.50"},
+    {"loc": "sheet[점검]/C2", "kind": "cell", "text": "TRUE"},
+    {"loc": "sheet[점검]/D2", "kind": "cell", "text": "#DIV/0!"},
+    {"loc": "sheet[점검]/A3", "kind": "cell", "text": "  앞뒤 공백  "},
+    {"loc": "sheet[점검]/B3", "kind": "cell", "text": "3.5"},
+    {"loc": "sheet[점검]/C3", "kind": "cell", "text": "46023"},
+    {"loc": "sheet[점검]/A4", "kind": "cell", "text": "<a&b> \"끝\""},
+    {"loc": "sheet[점검]/B4", "kind": "cell", "text": "점검 항목"},
+    {"loc": "sheet[요약]/B7", "kind": "cell", "text": "확인 완료"}
+  ],
+  "gaps": [],
+  "source_values": [
+    {"source": "sheet[점검]", "value": "점검"},
+    {"source": "sheet[점검]/B3/f", "value": "SUM(B2:B2)"},
+    {"source": "sheet[점검]/C3/@numFmt", "value": "yyyy-mm-dd"},
+    {"source": "sheet[점검]/B4/f", "value": "A1"},
+    {"source": "sheet[점검]/merge[1]", "value": "A1:D1"},
+    {"source": "sheet[요약]", "value": "요약"}
+  ],
+  "ignored": {"b": 1, "c": 1, "col": 1, "cols": 1, "dimension": 1, "pageMargins": 1, "pageSetUpPr": 1, "part:package": 3,
+    "phoneticPr": 1, "rPr": 1, "selection": 1, "sheetFormatPr": 1, "sheetPr": 1, "sheetView": 1, "sheetViews": 1}
+}

@@ -1,0 +1,36 @@
+version: 1
+project: sample-a
+sources:
+  - {name: docs, type: folder, path: docs}
+  - {name: wiki, type: folder, path: wiki, format: confluence}
+kinds:
+  requirement: REQ
+  design: DES
+  test: TST
+ids: "{kind}-{feature}-{num:03}"
+links:
+  satisfies:
+    from: [design]
+    to: [requirement]
+  verifies:
+    from: [test]
+    to: [requirement]
+templates: ../../templates/default
+output: knowledge/
+limits:
+  file_mb: 30
+  unzip_mb: 200
+  zip_ratio: 100
+  zip_entries: 5000
+  seconds: 60
+  memory_mb: 512
+task:
+  scope: external
+  command: ["echo", "{\"items\":[],\"none_reason\":\"placeholder\"}"]
+  env: [HOME, PATH]
+  seconds: 600
+  retries: 2
+  input_kb: 200
+  output_kb: 1024
+  features: [PUMP, VALVE, COMMON]
+  mask: ["사번-[0-9]{6}"]

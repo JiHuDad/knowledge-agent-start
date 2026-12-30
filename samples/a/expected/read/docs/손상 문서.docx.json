@@ -1,0 +1,7 @@
+{
+  "ref": {"source": "docs", "path": "손상 문서.docx", "revision": "", "sha256": ""},
+  "status": "failed",
+  "blocks": [],
+  "gaps": [{"loc": "document", "reason": "corrupt", "detail": "ZIP"}],
+  "ignored": {}
+}

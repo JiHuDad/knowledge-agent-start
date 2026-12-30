@@ -1,0 +1,31 @@
+{
+  "ref": {"source": "docs", "path": "복합 발표.pptx", "revision": "", "sha256": "145ee5996d4d9bc910dd2ae7e6492ffb9b0457787f657bd0768ac424961be2a6"},
+  "status": "partial",
+  "source_values": [
+    {"source": "ppt/slides/slide1.xml#/p:sld[1]/p:cSld[1]/p:spTree[1]/p:pic[1]/p:nvPicPr[1]/p:cNvPr[1]/@descr", "value": "배관 도면"},
+    {"source": "ppt/slides/slide2.xml#/p:sld[1]/p:cSld[1]/p:spTree[1]/p:grpSp[1]/p:sp[1]/p:txBody[1]/a:p[1]/a:r[1]/a:t[1]", "value": "측정 순서"},
+    {"source": "ppt/slides/slide2.xml#/p:sld[1]/p:cSld[1]/p:spTree[1]/p:grpSp[1]/p:sp[2]/p:txBody[1]/a:p[1]/a:r[1]/a:t[1]", "value": "시작 전 확인"},
+    {"source": "ppt/slides/slide2.xml#/p:sld[1]/p:cSld[1]/p:spTree[1]/p:graphicFrame[1]/a:graphic[1]/a:graphicData[1]/a:tbl[1]/a:tr[1]/a:tc[1]/a:txBody[1]/a:p[1]/a:r[1]/a:t[1]", "value": "압력"},
+    {"source": "ppt/slides/slide2.xml#/p:sld[1]/p:cSld[1]/p:spTree[1]/p:graphicFrame[1]/a:graphic[1]/a:graphicData[1]/a:tbl[1]/a:tr[1]/a:tc[2]/a:txBody[1]/a:p[1]/a:r[1]/a:t[1]", "value": "온도"},
+    {"source": "ppt/slides/slide2.xml#/p:sld[1]/p:cSld[1]/p:spTree[1]/p:graphicFrame[3]/a:graphic[1]/a:graphicData[1]/p:oleObj[1]/@progId", "value": "test.obj"},
+    {"source": "ppt/notesSlides/notesSlide2.xml#/p:notes[1]/p:cSld[1]/p:spTree[1]/p:sp[1]/p:txBody[1]/a:p[1]/a:r[1]/a:t[1]", "value": "발표자용 점검 메모"}
+  ],
+  "blocks": [
+    {"loc": "slide[1]/shape[2]/p[1]", "kind": "heading1", "text": "점검"},
+    {"loc": "slide[1]/shape[8]/p[1]", "kind": "paragraph", "text": " 링크  글 ", "headings": ["점검"]},
+    {"loc": "slide[2]/shape[11]/p[1]", "kind": "paragraph", "text": "측정 순서", "hidden": true},
+    {"loc": "slide[2]/shape[12]/p[1]", "kind": "paragraph", "text": "시작 전 확인", "hidden": true},
+    {"loc": "slide[2]/shape[7]/r[1]/c[1]", "kind": "table_cell", "text": "압력", "col_span": 2, "hidden": true},
+    {"loc": "slide[2]/shape[7]/r[1]/c[3]", "kind": "table_cell", "text": "온도", "hidden": true},
+    {"loc": "slide[2]/notes/p[1]", "kind": "paragraph", "text": "발표자용 점검 메모", "hidden": true}
+  ],
+  "gaps": [
+    {"loc": "slide[1]/shape[4]", "reason": "image", "detail": "배관 도면"},
+    {"loc": "slide[1]/shape[5]", "reason": "chart", "detail": "압력 추이"},
+    {"loc": "slide[1]/shape[6]", "reason": "diagram", "detail": "준비\n실행"},
+    {"loc": "slide[1]/shape[8]/p[1]", "reason": "external_ref", "detail": "https://example.invalid/a"},
+    {"loc": "slide[2]/shape[8]", "reason": "embedded_object", "detail": "a:videoFile"},
+    {"loc": "slide[2]/shape[9]", "reason": "embedded_object", "detail": "test.obj"}
+  ],
+  "ignored": {"a:rPr": 1}
+}

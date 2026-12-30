@@ -1,0 +1,10 @@
+{
+  "ref": {"source": "docs", "path": "정상 발표.pptx", "revision": "", "sha256": "80aabc1c265d93cfd212c16641280ecd05a5c82a43a9cb38f1a02b6f56d2fd7b"},
+  "status": "ok",
+  "blocks": [
+    {"loc": "slide[1]/shape[2]/p[1]", "kind": "heading1", "text": "둘째 파일"},
+    {"loc": "slide[2]/shape[2]/p[1]", "kind": "heading1", "text": "첫째 파일"}
+  ],
+  "gaps": [],
+  "ignored": {}
+}

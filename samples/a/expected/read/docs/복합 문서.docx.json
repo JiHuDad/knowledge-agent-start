@@ -1,0 +1,29 @@
+{
+  "ref": {"source": "docs", "path": "복합 문서.docx", "revision": "", "sha256": ""},
+  "status": "partial",
+  "source_values": [
+    {"source": "word/document.xml#/w:document[1]/w:body[1]/w:p[2]/w:r[2]/w:drawing[1]/wp:inline[1]/wp:docPr[1]/@name", "value": "그림 1"},
+    {"source": "word/document.xml#/w:document[1]/w:body[1]/w:p[2]/w:r[2]/w:drawing[1]/wp:inline[1]/wp:docPr[1]/@descr", "value": "배관 도면"},
+    {"source": "word/document.xml#/w:document[1]/w:body[1]/w:p[9]/w:r[1]/w:t[1]", "value": "숨김 글"}
+  ],
+  "blocks": [
+    {"loc": "body/p[1]", "kind": "paragraph", "text": "누락 확인"},
+    {"loc": "body/p[2]", "kind": "paragraph", "text": "그림 앞"},
+    {"loc": "body/p[3]", "kind": "paragraph", "text": "남은 글"},
+    {"loc": "body/p[7]", "kind": "paragraph", "text": "참고 링크"},
+    {"loc": "body/p[8]", "kind": "paragraph", "text": "뒤"},
+    {"loc": "body/p[9]", "kind": "paragraph", "text": "숨김 글", "hidden": true},
+    {"loc": "body/tbl[1]/r[1]/c[1]", "kind": "table_cell", "text": "가"}
+  ],
+  "gaps": [
+    {"loc": "body/p[2]", "reason": "image", "detail": "배관 도면"},
+    {"loc": "body/p[3]", "reason": "deleted_text", "detail": " 지운 글 "},
+    {"loc": "body/p[4]", "reason": "equation", "detail": "x=y+1"},
+    {"loc": "body/p[5]", "reason": "chart", "detail": "압력 추이"},
+    {"loc": "body/p[6]", "reason": "embedded_object", "detail": "Excel.Sheet"},
+    {"loc": "body/p[7]", "reason": "external_ref", "detail": "https://example.invalid/a b"},
+    {"loc": "body/p[8]", "reason": "unknown_element", "detail": "숨은 글"},
+    {"loc": "body/tbl[1]/r[1]/c[1]", "reason": "diagram", "detail": ""}
+  ],
+  "ignored": {"p": 4, "w:rPr": 1, "w:vanish": 1}
+}

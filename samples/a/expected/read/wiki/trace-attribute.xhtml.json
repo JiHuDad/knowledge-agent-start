@@ -1,0 +1,10 @@
+{
+  "ref": {"source": "wiki", "path": "trace-attribute.xhtml", "revision": "1", "sha256": "6e0a172ac8cba0c5a33bcd3930864c5d23c4f13686cd7d03367dc9ac2e32d759"},
+  "status": "partial",
+  "blocks": [
+    {"loc": "body/p[1]", "kind": "paragraph", "text": "값"},
+    {"loc": "body/p[2]", "kind": "paragraph", "text": "값값"}
+  ],
+  "gaps": [{"loc": "body/p[2]", "reason": "external_ref", "detail": "ri:page ri:content-title=대상 ri:space-key=SP"}],
+  "ignored": {}
+}

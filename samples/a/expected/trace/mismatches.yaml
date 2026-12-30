@@ -1,0 +1,8 @@
+- id: MIS-001
+  type: threshold_conflict
+  items: [REQ-PUMP-001, REQ-PUMP-002, TST-PUMP-001]
+  note: "펌프 압력 기준값이 문서마다 다름: pump-overview.xhtml과 점검 안내서.md는 10 bar, 펌프 운전 절차.xhtml 기동 설정은 8 bar, 정비 절차서.docx는 5 bar 이하로 기술됨."
+- id: MIS-002
+  type: missing_verification
+  items: [REQ-VALVE-001]
+  note: "밸브 점검·잠금 요구사항(REQ-VALVE-001)에 대응하는 검증(test) 항목이 견본 문서에 없음."

@@ -1,0 +1,21 @@
+{
+  "ref": {
+    "source": "wiki",
+    "path": "blog-link-empty-child.xhtml",
+    "revision": "1",
+    "sha256": "7db5767d985d9c24952a0b7dc4e36fe510da38a301427892ad678853d9fd3286"
+  },
+  "status": "partial",
+  "blocks": [
+    {
+      "loc": "body/p[1]",
+      "kind": "paragraph",
+      "text": "ABlog"
+    }
+  ],
+  "gaps": [
+    {"loc": "body/p[1]", "reason": "unknown_element", "detail": "x-qa"},
+    {"loc": "body/p[1]", "reason": "external_ref", "detail": "ri:blog-post ri:posting-day=2026-01-02"}
+  ],
+  "ignored": {}
+}

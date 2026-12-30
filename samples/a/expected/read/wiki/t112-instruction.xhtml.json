@@ -1,0 +1,17 @@
+{
+  "ref": {"source": "wiki", "path": "t112-instruction.xhtml", "revision": "1", "sha256": "565a1f1152158c4e41d8c397731acca61145b8ec1d45831bb6d13501643f40b7"},
+  "title": "처리 지시문 재현",
+  "page_id": "11201",
+  "status": "partial",
+  "blocks": [{"loc": "body/p[1]", "kind": "paragraph", "text": "본문"}],
+  "gaps": [
+    {"loc": "body", "reason": "unsupported", "detail": "처리 지시문: <?custom keep-me?>", "sources": ["/processing-instruction()[1]"]},
+    {"loc": "body/p[1]", "reason": "unsupported", "detail": "처리 지시문: <?inside 값?>", "sources": ["/p[1]/processing-instruction()[1]"]}
+  ],
+  "ignored": {"#comment": 1},
+  "trace": {
+    "elements": {"total": 1, "handled": 1, "reported": 0},
+    "texts": {"total": 2, "handled": 2, "reported": 0},
+    "attributes": {"total": 0, "handled": 0, "reported": 0}
+  }
+}

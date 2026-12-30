@@ -1,0 +1,18 @@
+{
+  "ref": {
+    "source": "docs",
+    "path": "손상 문서.md",
+    "revision": "",
+    "sha256": ""
+  },
+  "status": "failed",
+  "blocks": [],
+  "gaps": [
+    {
+      "loc": "document",
+      "reason": "corrupt",
+      "detail": "NUL 바이트가 포함됨"
+    }
+  ],
+  "ignored": {}
+}

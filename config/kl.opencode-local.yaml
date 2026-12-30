@@ -1,0 +1,34 @@
+# 이 위치에서 견본 A를 읽는다. 상대 경로의 기준은 이 파일이 있는 폴더다.
+version: 1
+project: sample-a
+sources:
+  - {name: docs, type: folder, path: ../samples/a/docs}
+  - {name: wiki, type: folder, path: ../samples/a/wiki, format: confluence}
+kinds: {requirement: REQ, design: DES, test: TST}
+ids: "{kind}-{feature}-{num:03}"
+links:
+  satisfies: {from: [design], to: [requirement]}
+  verifies: {from: [test], to: [requirement]}
+templates: ../templates/default
+output: ../knowledge/
+# 문서별 읽기 상한. 변경하려는 항목의 양의 정수를 수정한 뒤 read부터 다시 실행한다.
+limits:
+  file_mb: 30       # 원본 MB
+  unzip_mb: 200     # 압축 해제 합계 MB
+  zip_ratio: 100    # 압축비
+  zip_entries: 5000 # ZIP 항목 수
+  seconds: 60       # 문서당 초
+  memory_mb: 512    # 작업자 메모리 MB
+# 내부 전용. OPENCODE_CONFIG에 opencode.local.json의 절대 경로를 지정한다.
+# 아래와 JSON의 <LOCAL_MODEL_NAME> 및 JSON의 서버 자리표시를 바꾸고 모든 도구 차단(permission)을 유지한다.
+task:
+  scope: internal
+  secret_mode: omit
+  command: ["opencode", "run", "--standalone", "--model", "local/<LOCAL_MODEL_NAME>", "--format", "default"]
+  env: [HOME, PATH, OPENCODE_CONFIG, OPENCODE_DISABLE_MODELS_FETCH, OPENCODE_DISABLE_AUTOUPDATE, OPENCODE_DISABLE_DEFAULT_PLUGINS]
+  seconds: 600      # CLI 호출당 시간 상한(초). 느린 모델이면 늘린다.
+  retries: 2
+  input_kb: 200     # 지시서당 입력 상한(KiB). 모델 문맥에 맞춰 줄이고 make를 다시 실행한다.
+  output_kb: 1024
+  features: [PUMP, VALVE, COMMON]
+  mask: ["사번-[0-9]{6}"]

@@ -1,0 +1,12 @@
+{
+  "ref": {"source": "wiki", "path": "trace-repeat.xhtml", "revision": "1", "sha256": "a8a769068580e9dac886d6f7e4b2c15e76a698fc8d8b4c55568cb45ece214bcc"},
+  "status": "partial",
+  "blocks": [{"loc": "body/p[1]", "kind": "paragraph", "text": "A"}],
+  "gaps": [
+    {"loc": "body/p[1]", "reason": "unknown_element", "detail": "ri:blog-post: MARK"},
+    {"loc": "body/p[1]", "reason": "external_ref", "detail": "ri:blog-post: MARK"},
+    {"loc": "body/p[1]", "reason": "unknown_element", "detail": "ri:blog-post: MARK"},
+    {"loc": "body/p[1]", "reason": "external_ref", "detail": "ri:blog-post: MARK"}
+  ],
+  "ignored": {}
+}

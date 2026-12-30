@@ -1,0 +1,129 @@
+{
+  "ref": {
+    "source": "docs",
+    "path": "점검 안내서.md",
+    "revision": "",
+    "sha256": ""
+  },
+  "source_values": [
+    {
+      "source": "L8-L8/link",
+      "value": "./rules.md"
+    },
+    {
+      "source": "L8-L8/link_markup",
+      "value": "[세부 규칙](./rules.md)"
+    }
+  ],
+  "status": "ok",
+  "blocks": [
+    {
+      "loc": "L1-L4",
+      "kind": "frontmatter",
+      "text": "title: 점검 안내서\nversion: 1"
+    },
+    {
+      "loc": "L6-L6",
+      "kind": "heading",
+      "text": "점검 개요"
+    },
+    {
+      "loc": "L8-L8",
+      "kind": "paragraph",
+      "text": "펌프 운전 전 세부 규칙을 확인한다.",
+      "headings": [
+        "점검 개요"
+      ]
+    },
+    {
+      "loc": "L10-L10",
+      "kind": "heading",
+      "text": "점검 절차",
+      "headings": [
+        "점검 개요"
+      ]
+    },
+    {
+      "loc": "L12-L12",
+      "kind": "list_item",
+      "text": "전원 차단 확인",
+      "headings": [
+        "점검 개요",
+        "점검 절차"
+      ],
+      "list_depth": 1
+    },
+    {
+      "loc": "L13-L13",
+      "kind": "list_item",
+      "text": "잠금 태그 부착",
+      "headings": [
+        "점검 개요",
+        "점검 절차"
+      ],
+      "list_depth": 2
+    },
+    {
+      "loc": "L15-L15",
+      "kind": "quote",
+      "text": "안전 장비를 반드시 착용한다.",
+      "headings": [
+        "점검 개요",
+        "점검 절차"
+      ]
+    },
+    {
+      "loc": "L17-L17/c[1]",
+      "kind": "table_cell",
+      "text": "항목",
+      "headings": [
+        "점검 개요",
+        "점검 절차"
+      ]
+    },
+    {
+      "loc": "L17-L17/c[2]",
+      "kind": "table_cell",
+      "text": "기준",
+      "headings": [
+        "점검 개요",
+        "점검 절차"
+      ]
+    },
+    {
+      "loc": "L19-L19/c[1]",
+      "kind": "table_cell",
+      "text": "압력",
+      "headings": [
+        "점검 개요",
+        "점검 절차"
+      ]
+    },
+    {
+      "loc": "L19-L19/c[2]",
+      "kind": "table_cell",
+      "text": "10 bar",
+      "headings": [
+        "점검 개요",
+        "점검 절차"
+      ]
+    },
+    {
+      "loc": "L25-L27",
+      "kind": "code",
+      "text": "  fmt.Println(\"ok\")  ",
+      "headings": [
+        "점검 개요",
+        "점검 절차"
+      ],
+      "language": "go"
+    }
+  ],
+  "gaps": [],
+  "ignored": {
+    "#comment": 1,
+    "blank_line": 9,
+    "hr": 1,
+    "table_separator": 1
+  }
+}

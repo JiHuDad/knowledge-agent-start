@@ -1,0 +1,21 @@
+{
+  "ref": {
+    "source": "wiki",
+    "path": "blog-attachment-child.xhtml",
+    "revision": "1",
+    "sha256": "1285b3428765987dd40176def50b33b08fe228e169ea1d369b2543f87bf5d702"
+  },
+  "status": "partial",
+  "blocks": [
+    {
+      "loc": "body/p[1]",
+      "kind": "paragraph",
+      "text": "Af"
+    }
+  ],
+  "gaps": [
+    {"loc": "body/p[1]", "reason": "unknown_element", "detail": "x-qa: MARK"},
+    {"loc": "body/p[1]", "reason": "external_ref", "detail": "다른 페이지의 첨부: f"}
+  ],
+  "ignored": {}
+}

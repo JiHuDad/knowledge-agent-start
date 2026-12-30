@@ -1,0 +1,44 @@
+{
+  "ref": {"source": "docs", "path": "정비 절차서.docx", "revision": "", "sha256": ""},
+  "title": "정비 절차",
+  "status": "ok",
+  "source_values": [
+    {"source": "docProps/core.xml/http://purl.org/dc/elements/1.1/:title", "value": "정비 절차"},
+    {"source": "word/document.xml#/w:document[1]/w:body[1]/w:p[7]/w:ins[1]/@w:author", "value": "검토자"},
+    {"source": "word/document.xml#/w:document[1]/w:body[1]/w:p[7]/w:ins[1]/@w:date", "value": "2026-01-02T00:00:00Z"},
+    {"source": "word/document.xml#/w:document[1]/w:body[1]/w:p[8]/w:r[1]/mc:AlternateContent[1]/mc:Choice[1]/w:drawing[1]/wp:anchor[1]/wp:docPr[1]/@name", "value": "글상자 1"},
+    {"source": "word/footer1.xml#/w:ftr[1]/w:p[1]/w:r[2]/w:instrText[1]", "value": " PAGE "},
+    {"source": "word/comments.xml#/w:comments[1]/w:comment[1]/@w:author", "value": "검토자"},
+    {"source": "word/comments.xml#/w:comments[1]/w:comment[1]/@w:initials", "value": "검"}
+  ],
+  "blocks": [
+    {"loc": "body/p[1]", "kind": "heading1", "text": "펌프 정비 절차"},
+    {"loc": "body/p[2]", "kind": "paragraph", "text": "  압력을 먼저 확인한다.  ", "headings": ["펌프 정비 절차"]},
+    {"loc": "body/p[4]", "kind": "heading2", "text": "점검 순서", "headings": ["펌프 정비 절차"]},
+    {"loc": "body/p[5]", "kind": "list_item", "text": "전원을 끈다", "headings": ["펌프 정비 절차", "점검 순서"], "list_depth": 1},
+    {"loc": "body/p[6]", "kind": "list_item", "text": "밸브를 잠근다", "headings": ["펌프 정비 절차", "점검 순서"], "list_depth": 2},
+    {"loc": "body/p[7]", "kind": "paragraph", "text": "기준값은 5 bar 이하 <a&b>", "headings": ["펌프 정비 절차", "점검 순서"]},
+    {"loc": "body/tbl[1]/r[1]/c[1]", "kind": "table_cell", "text": "구분", "headings": ["펌프 정비 절차", "점검 순서"], "row_span": 2},
+    {"loc": "body/tbl[1]/r[1]/c[2]", "kind": "table_cell", "text": "측정", "headings": ["펌프 정비 절차", "점검 순서"], "col_span": 2},
+    {"loc": "body/tbl[1]/r[2]/c[2]", "kind": "table_cell", "text": "압력", "headings": ["펌프 정비 절차", "점검 순서"]},
+    {"loc": "body/tbl[1]/r[2]/c[3]", "kind": "table_cell", "text": "온도\n(섭씨)", "headings": ["펌프 정비 절차", "점검 순서"]},
+    {"loc": "body/p[8]/txbx[1]/p[1]", "kind": "paragraph", "text": "주의: 고온", "headings": ["펌프 정비 절차", "점검 순서"]},
+    {"loc": "header[1]/p[1]", "kind": "paragraph", "text": "합성 설비팀"},
+    {"loc": "footer[1]/p[1]", "kind": "paragraph", "text": "1"},
+    {"loc": "footnote[1]", "kind": "footnote", "text": "제조사 권장값", "attached_to": ["body/p[7]"]},
+    {"loc": "endnote[1]", "kind": "endnote", "text": "끝 설명"},
+    {"loc": "comment[1]", "kind": "comment", "text": "다시 확인", "attached_to": ["body/p[7]"]}
+  ],
+  "gaps": [],
+  "ignored": {
+    "p": 4,
+    "w:pPr": 5, "w:pStyle": 2, "w:spacing": 1, "w:jc": 1, "w:numPr": 2, "w:ilvl": 2, "w:numId": 2,
+    "w:rPr": 1, "w:rFonts": 1, "w:b": 1, "w:sz": 1,
+    "w:footnoteReference": 1, "w:commentRangeStart": 1, "w:commentRangeEnd": 1, "w:commentReference": 1,
+    "w:tblPr": 1, "w:tblW": 1, "w:tblGrid": 1, "w:gridCol": 3, "w:tcPr": 3, "w:vMerge": 2, "w:gridSpan": 1,
+    "w:drawing": 1, "mc:Fallback": 1,
+    "w:sectPr": 1, "w:headerReference": 1, "w:footerReference": 1, "w:pgSz": 1,
+    "w:separator": 1, "w:footnoteRef": 1,
+    "part:styles": 1
+  }
+}

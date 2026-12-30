@@ -1,0 +1,392 @@
+# samples/a/docs/ 및 samples/a/wiki/의 kl read 블록 중
+# samples/a/expected/items/*.md의 evidence에 쓰이지 않은 모든 원문 조각과 제외 이유.
+- source: docs
+  path: "복합 문서.docx"
+  loc: "body/p[1]"
+  text: "누락 확인"
+  reason: "Word 파서 경계·누락 처리 시험용 더미 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.docx"
+  loc: "body/p[2]"
+  text: "그림 앞"
+  reason: "Word 파서 경계·누락 처리 시험용 더미 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.docx"
+  loc: "body/p[3]"
+  text: "남은 글"
+  reason: "Word 파서 경계·누락 처리 시험용 더미 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.docx"
+  loc: "body/p[7]"
+  text: "참고 링크"
+  reason: "Word 파서 경계·누락 처리 시험용 더미 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.docx"
+  loc: "body/p[8]"
+  text: "뒤"
+  reason: "Word 파서 경계·누락 처리 시험용 더미 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.docx"
+  loc: "body/p[9]"
+  text: "숨김 글"
+  reason: "Word 파서 경계·누락 처리 시험용 더미 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.docx"
+  loc: "body/tbl[1]/r[1]/c[1]"
+  text: "가"
+  reason: "Word 파서 경계·누락 처리 시험용 더미 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L1-L1"
+  text: "복합 문서"
+  reason: "파서 경계 시험용 문서의 제목으로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L3-L3"
+  text: "참고 스펙 및 다이어그램"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L5-L5"
+  text: "<custom-tag>비밀</custom-tag>"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L7-L7"
+  text: "빌드"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L11-L11/c[1]"
+  text: "식"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L11-L11/c[2]"
+  text: "뜻"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L13-L13/c[1]"
+  text: "a \\| b"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L13-L13/c[2]"
+  text: "또는"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L14-L14"
+  text: "부록"
+  reason: "파서 경계 시험용 문서의 제목으로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L16-L16"
+  text: "실행"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L17-L17"
+  text: "확인[^1]"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L19-L19"
+  text: "각주 본문"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.md"
+  loc: "L23-L24"
+  text: "key: value"
+  reason: "Markdown 파서 경계·서식·각주·코드 시험용 문구로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.xlsx"
+  loc: "sheet[본문]/A1"
+  text: "제목"
+  reason: "Excel 파서 숨김 열·행·시트·병합 셀 시험용 더미 셀로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.xlsx"
+  loc: "sheet[본문]/C1"
+  text: "숨긴 열"
+  reason: "Excel 파서 숨김 열·행·시트·병합 셀 시험용 더미 셀로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.xlsx"
+  loc: "sheet[본문]/A2"
+  text: "숨긴 행"
+  reason: "Excel 파서 숨김 열·행·시트·병합 셀 시험용 더미 셀로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.xlsx"
+  loc: "sheet[본문]/A3"
+  text: "병합 시작"
+  reason: "Excel 파서 숨김 열·행·시트·병합 셀 시험용 더미 셀로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 문서.xlsx"
+  loc: "sheet[보관]/A1"
+  text: "숨긴 시트 글"
+  reason: "Excel 파서 숨김 열·행·시트·병합 셀 시험용 더미 셀로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 발표.pptx"
+  loc: "slide[1]/shape[2]/p[1]"
+  text: "점검"
+  reason: "PPT 파서 경계·표·노트 시험용 문구로 구체적 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 발표.pptx"
+  loc: "slide[1]/shape[8]/p[1]"
+  text: " 링크  글 "
+  reason: "PPT 파서 경계·표·노트 시험용 문구로 구체적 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 발표.pptx"
+  loc: "slide[2]/shape[11]/p[1]"
+  text: "측정 순서"
+  reason: "PPT 파서 경계·표·노트 시험용 문구로 구체적 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 발표.pptx"
+  loc: "slide[2]/shape[12]/p[1]"
+  text: "시작 전 확인"
+  reason: "PPT 파서 경계 시험용 슬라이드의 짧은 표제 문구로 구체적 확인 대상·조건이 없음"
+- source: docs
+  path: "복합 발표.pptx"
+  loc: "slide[2]/shape[7]/r[1]/c[1]"
+  text: "압력"
+  reason: "PPT 파서 경계·표·노트 시험용 문구로 구체적 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 발표.pptx"
+  loc: "slide[2]/shape[7]/r[1]/c[3]"
+  text: "온도"
+  reason: "PPT 파서 경계·표·노트 시험용 문구로 구체적 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "복합 발표.pptx"
+  loc: "slide[2]/notes/p[1]"
+  text: "발표자용 점검 메모"
+  reason: "PPT 파서 경계·표·노트 시험용 문구로 구체적 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[점검]/A1"
+  text: "점검 항목"
+  reason: "점검표 열 머리글로 독립 항목이 아님"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[점검]/C2"
+  text: "TRUE"
+  reason: "Excel 파서 서식·수식 오류·공백·특수문자 시험용 셀로 절차·요구·기준 정보가 없음"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[점검]/D2"
+  text: "#DIV/0!"
+  reason: "Excel 파서 서식·수식 오류·공백·특수문자 시험용 셀로 절차·요구·기준 정보가 없음"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[점검]/A3"
+  text: "  앞뒤 공백  "
+  reason: "Excel 파서 서식·수식 오류·공백·특수문자 시험용 셀로 절차·요구·기준 정보가 없음"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[점검]/B3"
+  text: "3.5"
+  reason: "Excel 파서 서식·수식 오류·공백·특수문자 시험용 셀로 절차·요구·기준 정보가 없음"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[점검]/C3"
+  text: "46023"
+  reason: "Excel 파서 서식·수식 오류·공백·특수문자 시험용 셀로 절차·요구·기준 정보가 없음"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[점검]/A4"
+  text: "<a&b> \"끝\""
+  reason: "Excel 파서 서식·수식 오류·공백·특수문자 시험용 셀로 절차·요구·기준 정보가 없음"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[점검]/B4"
+  text: "점검 항목"
+  reason: "Excel 파서 서식·수식 오류·공백·특수문자 시험용 셀로 절차·요구·기준 정보가 없음"
+- source: docs
+  path: "설비 점검표.xlsx"
+  loc: "sheet[요약]/B7"
+  text: "확인 완료"
+  reason: "단순 완료 표시 문구로 구체적 절차·요구·기준 수치가 없음"
+- source: docs
+  path: "점검 안내서.md"
+  loc: "L1-L4"
+  text: "title: 점검 안내서\nversion: 1"
+  reason: "문서 메타데이터(frontmatter)로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "점검 안내서.md"
+  loc: "L6-L6"
+  text: "점검 개요"
+  reason: "문서 절 제목으로 독립 항목이 아님"
+- source: docs
+  path: "점검 안내서.md"
+  loc: "L10-L10"
+  text: "점검 절차"
+  reason: "문서 절 제목으로 독립 항목이 아님"
+- source: docs
+  path: "점검 안내서.md"
+  loc: "L25-L27"
+  text: "  fmt.Println(\"ok\")  "
+  reason: "Markdown 코드 블록 파싱 시험용 예시 코드로 설비 절차·요구 정보가 없음"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "body/p[1]"
+  text: "펌프 정비 절차"
+  reason: "문서·절 제목으로 독립 항목이 아님"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "body/p[4]"
+  text: "점검 순서"
+  reason: "문서·절 제목으로 독립 항목이 아님"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "body/tbl[1]/r[1]/c[1]"
+  text: "구분"
+  reason: "수치나 절차가 없는 측정 항목 분류표 셀로 독립 항목이 아님"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "body/tbl[1]/r[1]/c[2]"
+  text: "측정"
+  reason: "수치나 절차가 없는 측정 항목 분류표 셀로 독립 항목이 아님"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "body/tbl[1]/r[2]/c[2]"
+  text: "압력"
+  reason: "수치나 절차가 없는 측정 항목 분류표 셀로 독립 항목이 아님"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "body/tbl[1]/r[2]/c[3]"
+  text: "온도\n(섭씨)"
+  reason: "수치나 절차가 없는 측정 항목 분류표 셀로 독립 항목이 아님"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "header[1]/p[1]"
+  text: "합성 설비팀"
+  reason: "문서 머리글·바닥글 메타정보로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "footer[1]/p[1]"
+  text: "1"
+  reason: "문서 머리글·바닥글 메타정보로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "정비 절차서.docx"
+  loc: "endnote[1]"
+  text: "끝 설명"
+  reason: "각주·미주·메모 파싱 시험용 보조 문구로 독립 절차·요구·수치가 없음"
+- source: docs
+  path: "정상 발표.pptx"
+  loc: "slide[1]/shape[2]/p[1]"
+  text: "둘째 파일"
+  reason: "PPT 슬라이드 순서 읽기 시험용 제목으로 절차·요구·수치 정보가 없음"
+- source: docs
+  path: "정상 발표.pptx"
+  loc: "slide[2]/shape[2]/p[1]"
+  text: "첫째 파일"
+  reason: "PPT 슬라이드 순서 읽기 시험용 제목으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "blog-attachment-child.xhtml"
+  loc: "body/p[1]"
+  text: "Af"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "blog-link-empty-child.xhtml"
+  loc: "body/p[1]"
+  text: "ABlog"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "pump-overview.xhtml"
+  loc: "body/p[1]"
+  text: "펌프 개요"
+  reason: "문서·절 제목으로 독립 항목이 아님"
+- source: wiki
+  path: "t112-code-language.xhtml"
+  loc: "body/macro[1]/p[1]"
+  text: "package main\n\nfunc main() {}"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "t112-instruction.xhtml"
+  loc: "body/p[1]"
+  text: "본문"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "t112-verify.xhtml"
+  loc: "body/p[1]"
+  text: "점검"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "t112-verify.xhtml"
+  loc: "body/p[2]"
+  text: "첫째 문단"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "t112-verify.xhtml"
+  loc: "body/p[3]"
+  text: "항목"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "t112-verify.xhtml"
+  loc: "body/tbl[1]/r[1]/c[1]"
+  text: "칸"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "trace-attribute.xhtml"
+  loc: "body/p[1]"
+  text: "값"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "trace-attribute.xhtml"
+  loc: "body/p[2]"
+  text: "값값"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "trace-repeat.xhtml"
+  loc: "body/p[1]"
+  text: "A"
+  reason: "Confluence 파서 경계·매크로·속성 시험용 문서 조각으로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/p[1]"
+  text: "운전 절차"
+  reason: "문서 제목으로 독립 항목이 아님"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/p[2]"
+  text: "준비"
+  reason: "절차 단계 분류 표제('준비')로 구체적 행동·조건이 없음"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/tbl[1]/r[1]/c[1]"
+  text: "단계"
+  reason: "표 머리글로 독립 항목이 아님"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/tbl[1]/r[1]/c[2]"
+  text: "설정값"
+  reason: "표 머리글로 독립 항목이 아님"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/tbl[1]/r[2]/c[2]"
+  text: "압력"
+  reason: "표 머리글로 독립 항목이 아님"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/tbl[1]/r[2]/c[3]"
+  text: "시간"
+  reason: "표 머리글로 독립 항목이 아님"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/p[5]"
+  text: "참고: 개요 문서 와 점검표"
+  reason: "타 문서·티켓·첨부파일·외부 링크 참조 텍스트로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/p[6]"
+  text: "티켓"
+  reason: "타 문서·티켓·첨부파일·외부 링크 참조 텍스트로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/p[8]"
+  text: "없는 파일.pdf"
+  reason: "타 문서·티켓·첨부파일·외부 링크 참조 텍스트로 절차·요구·수치 정보가 없음"
+- source: wiki
+  path: "펌프 운전 절차.xhtml"
+  loc: "body/p[9]"
+  text: "외부 설명서"
+  reason: "타 문서·티켓·첨부파일·외부 링크 참조 텍스트로 절차·요구·수치 정보가 없음"

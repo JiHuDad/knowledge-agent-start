@@ -1,0 +1,20 @@
+{
+  "ref": {"source": "wiki", "path": "t112-verify.xhtml", "revision": "5", "sha256": "30f6455c73e91968d92e009fa6f98fc5212f6d81659453b61f52a785afc28b5b"},
+  "title": "확인 독립성 재현",
+  "page_id": "11203",
+  "space_key": "QA",
+  "status": "ok",
+  "blocks": [
+    {"loc": "body/p[1]", "kind": "heading1", "text": "점검"},
+    {"loc": "body/p[2]", "kind": "paragraph", "text": "첫째 문단", "headings": ["점검"]},
+    {"loc": "body/p[3]", "kind": "list_item", "text": "항목", "headings": ["점검"], "list_depth": 1},
+    {"loc": "body/tbl[1]/r[1]/c[1]", "kind": "table_cell", "text": "칸", "headings": ["점검"]}
+  ],
+  "gaps": [],
+  "ignored": {},
+  "trace": {
+    "elements": {"total": 7, "handled": 7, "reported": 0},
+    "texts": {"total": 4, "handled": 4, "reported": 0},
+    "attributes": {"total": 0, "handled": 0, "reported": 0}
+  }
+}

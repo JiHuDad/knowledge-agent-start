@@ -1,0 +1,19 @@
+{
+  "ref": {"source": "wiki", "path": "t112-code-language.xhtml", "revision": "1", "sha256": "59efdece461f162cdd7453313b8968f24aef9a8c20a6a58929d828dc61c89e55"},
+  "title": "코드 언어 재현",
+  "page_id": "11202",
+  "source_values": [
+    {"source": "/ac:structured-macro[1]/@ac:name", "value": "code"},
+    {"source": "/ac:structured-macro[1]/ac:parameter[1]/@ac:name", "value": "language"},
+    {"source": "/ac:structured-macro[1]/ac:parameter[1]", "value": "go"}
+  ],
+  "status": "ok",
+  "blocks": [{"loc": "body/macro[1]/p[1]", "kind": "code", "text": "package main\n\nfunc main() {}", "language": "go"}],
+  "gaps": [],
+  "ignored": {},
+  "trace": {
+    "elements": {"total": 3, "handled": 3, "reported": 0},
+    "texts": {"total": 2, "handled": 2, "reported": 0},
+    "attributes": {"total": 2, "handled": 2, "reported": 0}
+  }
+}

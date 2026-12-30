@@ -1,0 +1,211 @@
+{
+  "ref": {
+    "source": "docs",
+    "path": "복합 문서.md",
+    "revision": "",
+    "sha256": ""
+  },
+  "source_values": [
+    {
+      "source": "L3-L3/image",
+      "value": "![다이어그램](arch.png)"
+    },
+    {
+      "source": "L3-L3/link",
+      "value": "https://example.invalid/spec"
+    },
+    {
+      "source": "L3-L3/link_markup",
+      "value": "[스펙](https://example.invalid/spec)"
+    },
+    {
+      "source": "L5-L5/html",
+      "value": "</custom-tag>"
+    },
+    {
+      "source": "L5-L5/html",
+      "value": "<custom-tag>"
+    },
+    {
+      "source": "L7-L7/image",
+      "value": "![빌드](badge.png)"
+    },
+    {
+      "source": "L7-L7/link",
+      "value": "https://example.invalid/ci"
+    },
+    {
+      "source": "L7-L7/link_markup",
+      "value": "[![빌드](badge.png)](https://example.invalid/ci)"
+    },
+    {
+      "source": "L19-L19/footnote",
+      "value": "[^1]:"
+    }
+  ],
+  "status": "partial",
+  "blocks": [
+    {
+      "loc": "L1-L1",
+      "kind": "heading",
+      "text": "복합 문서"
+    },
+    {
+      "loc": "L3-L3",
+      "kind": "paragraph",
+      "text": "참고 스펙 및 다이어그램",
+      "headings": [
+        "복합 문서"
+      ]
+    },
+    {
+      "loc": "L5-L5",
+      "kind": "paragraph",
+      "text": "<custom-tag>비밀</custom-tag>",
+      "headings": [
+        "복합 문서"
+      ]
+    },
+    {
+      "loc": "L7-L7",
+      "kind": "paragraph",
+      "text": "빌드",
+      "headings": [
+        "복합 문서"
+      ]
+    },
+    {
+      "loc": "L9-L9",
+      "kind": "paragraph",
+      "text": "전원을 먼저 차단한다",
+      "headings": [
+        "복합 문서"
+      ]
+    },
+    {
+      "loc": "L11-L11/c[1]",
+      "kind": "table_cell",
+      "text": "식",
+      "headings": [
+        "복합 문서"
+      ]
+    },
+    {
+      "loc": "L11-L11/c[2]",
+      "kind": "table_cell",
+      "text": "뜻",
+      "headings": [
+        "복합 문서"
+      ]
+    },
+    {
+      "loc": "L13-L13/c[1]",
+      "kind": "table_cell",
+      "text": "a \\| b",
+      "headings": [
+        "복합 문서"
+      ]
+    },
+    {
+      "loc": "L13-L13/c[2]",
+      "kind": "table_cell",
+      "text": "또는",
+      "headings": [
+        "복합 문서"
+      ]
+    },
+    {
+      "loc": "L14-L14",
+      "kind": "heading",
+      "text": "부록"
+    },
+    {
+      "loc": "L16-L16",
+      "kind": "list_item",
+      "text": "실행",
+      "headings": [
+        "부록"
+      ],
+      "list_depth": 1
+    },
+    {
+      "loc": "L17-L17",
+      "kind": "list_item",
+      "text": "확인[^1]",
+      "headings": [
+        "부록"
+      ],
+      "list_depth": 2
+    },
+    {
+      "loc": "L19-L19",
+      "kind": "footnote",
+      "text": "각주 본문",
+      "attached_to": ["L17-L17"],
+      "headings": [
+        "부록"
+      ]
+    },
+    {
+      "loc": "L23-L24",
+      "kind": "code",
+      "text": "key: value",
+      "headings": [
+        "부록"
+      ],
+      "language": "yaml"
+    }
+  ],
+  "gaps": [
+    {
+      "loc": "L3-L3",
+      "reason": "external_ref",
+      "detail": "외부 링크: https://example.invalid/spec"
+    },
+    {
+      "loc": "L3-L3",
+      "reason": "image",
+      "detail": "이미지: ![다이어그램](arch.png)"
+    },
+    {
+      "loc": "L5-L5",
+      "reason": "unsupported",
+      "detail": "Raw HTML: </custom-tag>"
+    },
+    {
+      "loc": "L5-L5",
+      "reason": "unsupported",
+      "detail": "Raw HTML: <custom-tag>"
+    },
+    {
+      "loc": "L7-L7",
+      "reason": "external_ref",
+      "detail": "외부 링크: https://example.invalid/ci"
+    },
+    {
+      "loc": "L7-L7",
+      "reason": "image",
+      "detail": "이미지: ![빌드](badge.png)"
+    },
+    {
+      "loc": "L13-L13/c[3]",
+      "reason": "unsupported",
+      "detail": "표의 열 수를 넘는 칸: 초과"
+    },
+    {
+      "loc": "L21-L21",
+      "reason": "external_ref",
+      "detail": "쓰이지 않은 링크 참조 정의: [x]: https://example.invalid/unused"
+    },
+    {
+      "loc": "L23-L24",
+      "reason": "corrupt",
+      "detail": "닫히지 않은 코드 펜스"
+    }
+  ],
+  "ignored": {
+    "#comment": 1,
+    "blank_line": 9,
+    "table_separator": 1
+  }
+}

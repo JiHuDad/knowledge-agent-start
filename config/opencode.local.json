@@ -1,0 +1,23 @@
+{
+  "enabled_providers": ["local"],
+  "provider": {
+    "local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Local",
+      "options": {
+        "baseURL": "http://<LOCAL_LLM_HOST>:<PORT>/v1"
+      },
+      "models": {
+        "<LOCAL_MODEL_NAME>": { "name": "<LOCAL_MODEL_NAME>" }
+      }
+    }
+  },
+  "model": "local/<LOCAL_MODEL_NAME>",
+  "small_model": "local/<LOCAL_MODEL_NAME>",
+  "permission": { "*": "deny" },
+  "tools": { "*": false },
+  "mcp": {},
+  "autoupdate": false,
+  "share": "disabled",
+  "snapshot": false
+}

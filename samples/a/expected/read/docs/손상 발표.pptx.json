@@ -1,0 +1,9 @@
+{
+  "ref": {"source": "docs", "path": "손상 발표.pptx", "revision": "", "sha256": "bb92c230124b9947724a528266b7585fac225ac53f60ab71e8d379b8330e0dc1"},
+  "status": "failed",
+  "blocks": [],
+  "gaps": [
+    {"loc": "document", "reason": "corrupt", "detail": "XML 손상 ppt/slides/slide1.xml"}
+  ],
+  "ignored": {}
+}

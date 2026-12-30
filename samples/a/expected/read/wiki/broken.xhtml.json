@@ -1,0 +1,18 @@
+{
+  "ref": {
+    "source": "wiki",
+    "path": "broken.xhtml",
+    "revision": "",
+    "sha256": "633af0f5aef574311c870a8d816650b20a33473467322d6021a8ebc7d01dec9d"
+  },
+  "status": "failed",
+  "blocks": [],
+  "gaps": [
+    {
+      "loc": "document",
+      "reason": "corrupt",
+      "detail": ""
+    }
+  ],
+  "ignored": {}
+}

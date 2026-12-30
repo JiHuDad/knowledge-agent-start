@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "blocks": [],
+  "gaps": [
+    {"loc": "document", "reason": "corrupt", "detail": "XML 손상 ppt/slides/slide1.xml"}
+  ],
+  "ignored": {}
+}

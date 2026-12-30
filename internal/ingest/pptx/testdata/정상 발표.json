@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "blocks": [
+    {"loc": "slide[1]/shape[2]/p[1]", "kind": "heading1", "text": "둘째 파일"},
+    {"loc": "slide[2]/shape[2]/p[1]", "kind": "heading1", "text": "첫째 파일"}
+  ],
+  "gaps": [],
+  "ignored": {},
+  "trace": {
+    "elements": {"total": 28, "handled": 28},
+    "attributes": {"total": 8, "handled": 8},
+    "texts": {"total": 2, "handled": 2}
+  }
+}

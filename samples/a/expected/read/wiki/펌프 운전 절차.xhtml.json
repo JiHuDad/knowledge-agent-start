@@ -1,0 +1,181 @@
+{
+  "ref": {
+    "source": "wiki",
+    "path": "펌프 운전 절차.xhtml",
+    "revision": "7",
+    "sha256": "068683df4cadc0e4287d1b6cb2ecb5791f72d366798dc271544ce5cee983fbaa"
+  },
+  "status": "partial",
+  "blocks": [
+    {
+      "loc": "body/p[1]",
+      "kind": "heading1",
+      "text": "운전 절차"
+    },
+    {
+      "loc": "body/p[2]",
+      "kind": "list_item",
+      "text": "준비",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/p[3]",
+      "kind": "list_item",
+      "text": "밸브 확인",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/tbl[1]/r[1]/c[1]",
+      "kind": "table_cell",
+      "text": "단계",
+      "headings": [
+        "운전 절차"
+      ],
+      "row_span": 2,
+      "col_span": 1
+    },
+    {
+      "loc": "body/tbl[1]/r[1]/c[2]",
+      "kind": "table_cell",
+      "text": "설정값",
+      "headings": [
+        "운전 절차"
+      ],
+      "row_span": 1,
+      "col_span": 2
+    },
+    {
+      "loc": "body/tbl[1]/r[2]/c[2]",
+      "kind": "table_cell",
+      "text": "압력",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/tbl[1]/r[2]/c[3]",
+      "kind": "table_cell",
+      "text": "시간",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/tbl[1]/r[3]/c[1]",
+      "kind": "table_cell",
+      "text": "기동\n확인",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/tbl[1]/r[3]/c[2]",
+      "kind": "table_cell",
+      "text": "8 bar",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/macro[2]/p[1]",
+      "kind": "paragraph",
+      "text": "작업 전 전원을 확인한다.",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/macro[3]/p[1]",
+      "kind": "code",
+      "language": "c",
+      "text": "if (p > 10) {\n    stop();\n}",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/p[5]",
+      "kind": "paragraph",
+      "text": "참고: 개요 문서 와 점검표",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/p[6]",
+      "kind": "paragraph",
+      "text": "티켓",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/p[8]",
+      "kind": "paragraph",
+      "text": "없는 파일.pdf",
+      "headings": [
+        "운전 절차"
+      ]
+    },
+    {
+      "loc": "body/p[9]",
+      "kind": "paragraph",
+      "text": "외부 설명서",
+      "headings": [
+        "운전 절차"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "loc": "body/macro[1]",
+      "reason": "macro",
+      "detail": "toc"
+    },
+    {
+      "loc": "body/macro[4]",
+      "reason": "macro",
+      "detail": "jira; key=PUMP-7"
+    },
+    {
+      "loc": "body/p[5]",
+      "reason": "external_ref",
+      "detail": "ri:page ri:content-title=펌프 개요"
+    },
+    {
+      "loc": "body/p[7]",
+      "reason": "image",
+      "detail": "배관 도면.png"
+    },
+    {
+      "loc": "body/p[8]",
+      "reason": "attachment_missing",
+      "detail": "없는 파일.pdf"
+    },
+    {
+      "loc": "body/p[9]",
+      "reason": "external_ref",
+      "detail": "https://example.invalid/manual"
+    },
+    {
+      "loc": "body/p[10]",
+      "reason": "deleted_text",
+      "detail": "del: 옛 기준 12 bar"
+    },
+    {
+      "loc": "body",
+      "reason": "unknown_element",
+      "detail": "custom-widget: 알 수 없는 글"
+    }
+  ],
+  "ignored": {
+    "p": 1,
+    "colgroup": 1,
+    "col": 3,
+    "td": 1
+  }
+}

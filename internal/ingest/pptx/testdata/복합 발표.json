@@ -1,0 +1,22 @@
+{
+  "status": "partial",
+  "blocks": [
+    {"loc": "slide[1]/shape[2]/p[1]", "kind": "heading1", "text": "점검"},
+    {"loc": "slide[1]/shape[8]/p[1]", "kind": "paragraph", "text": " 링크  글 ", "headings": ["점검"]}
+  ],
+  "gaps": [
+    {"loc": "slide[1]/shape[4]", "reason": "image", "detail": "배관 도면"},
+    {"loc": "slide[1]/shape[5]", "reason": "chart", "detail": "압력 추이"},
+    {"loc": "slide[1]/shape[6]", "reason": "diagram", "detail": "준비\n실행"},
+    {"loc": "slide[1]/shape[8]/p[1]", "reason": "external_ref", "detail": "https://example.invalid/a"}
+  ],
+  "ignored": {"a:rPr": 1},
+  "source_values": [
+    {"source": "ppt/slides/slide1.xml#/p:sld[1]/p:cSld[1]/p:spTree[1]/p:pic[1]/p:nvPicPr[1]/p:cNvPr[1]/@descr", "value": "배관 도면"}
+  ],
+  "trace": {
+    "elements": {"total": 42, "handled": 38, "reported": 4},
+    "attributes": {"total": 13, "handled": 13},
+    "texts": {"total": 2, "handled": 2}
+  }
+}
