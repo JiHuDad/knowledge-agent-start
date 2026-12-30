@@ -5,7 +5,7 @@
 | 모듈 | 버전 | 라이선스 | 근거 파일 | 용도 |
 |---|---|---|---|---|
 | `go.yaml.in/yaml/v3` | `v3.0.6` | MIT (libyaml 이식 파일) / Apache-2.0 (나머지 파일) | `vendor/go.yaml.in/yaml/v3/LICENSE` | `internal/validate` YAML 1.2 AST(`yaml.Node`) 파싱 |
-| `golang.org/x/text` | `v0.28.0` | BSD-3-Clause | `vendor/golang.org/x/text/LICENSE` | 유니코드 정규화(`unicode/norm`, `transform`) |
+| `golang.org/x/text` | `v0.28.0` | BSD-3-Clause | `vendor/golang.org/x/text/LICENSE` | 유니코드 정규화(`unicode/norm`, `transform`), C/C++ 원본의 CP949 디코딩(`encoding/korean`) |
 | `github.com/yuin/goldmark` | `v1.8.8` | MIT | `vendor/github.com/yuin/goldmark/LICENSE` | `internal/ingest/markdown` Markdown(CommonMark·GFM·각주) 파싱 |
 
 ## 참고 규칙

@@ -8,6 +8,7 @@
   **필요 Go 버전: Go 1.24 이상** (`go.mod` 기준 `go 1.24`, 공식 배포 빌드·검증은 `go1.27.5`). 인터넷 없이 `release/source` 체크아웃 또는 `src.tar.gz`를 푼 폴더에서 실행한다:
   `CGO_ENABLED=0 GOPROXY=off GOTOOLCHAIN=local GOWORK=off go build -mod=vendor -trimpath -o kl ./cmd/kl`
 - *(참고: 전체 꾸러미 `dist/`를 쓸 때는 `sha256sum -c SHA256SUMS`로 바이너리 4종과 `src.tar.gz` 5항목을 검증한다. macOS `shasum -a 256 -c SHA256SUMS`, Windows `Get-FileHash kl-*,src.tar.gz -Algorithm SHA256`.)*
+- *(선택: `format: code` C/C++ 원문을 읽으려면 JSON 출력을 지원하는 Universal Ctags(`ctags`)가 `PATH`에 있어야 한다. 없으면 코드 파일만 `unsupported`로 보고되고 문서 처리는 그대로 동작한다.)*
 
 **2. 로컬 모델 준비**  아래는 POSIX 셸 예다. 인터넷이 차단된 시험 계정에 OpenCode와 호환 제공자를 미리 설치한다. `config/kl.opencode-local.yaml`과 `config/opencode.local.json`의 모든 `<LOCAL_MODEL_NAME>`, `<LOCAL_LLM_HOST>`, `<PORT>`를 승인된 로컬 모델과 서버 값으로 바꾼다. 키를 파일에 쓰지 않는다. `permission`의 전체 거부와 `tools`의 전체 비활성화를 유지한다. 별도 플러그인·MCP·사용자 설정을 섞지 않는다. **실제 문서 사용 전에 합성 입력과 가짜 서버로 도구가 전달되거나 실행되지 않는지 호스트에서 확인한다.** 도구 설정만으로 OS 파일 접근이 격리되지는 않는다.
 
