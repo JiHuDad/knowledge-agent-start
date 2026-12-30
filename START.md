@@ -11,6 +11,8 @@
 
 **2. 로컬 모델 준비**  아래는 POSIX 셸 예다. 인터넷이 차단된 시험 계정에 OpenCode와 호환 제공자를 미리 설치한다. `config/kl.opencode-local.yaml`과 `config/opencode.local.json`의 모든 `<LOCAL_MODEL_NAME>`, `<LOCAL_LLM_HOST>`, `<PORT>`를 승인된 로컬 모델과 서버 값으로 바꾼다. 키를 파일에 쓰지 않는다. `permission`의 전체 거부와 `tools`의 전체 비활성화를 유지한다. 별도 플러그인·MCP·사용자 설정을 섞지 않는다. **실제 문서 사용 전에 합성 입력과 가짜 서버로 도구가 전달되거나 실행되지 않는지 호스트에서 확인한다.** 도구 설정만으로 OS 파일 접근이 격리되지는 않는다.
 
+로컬 서버가 인증을 요구하면 셸에서만 `export KL_API_KEY=...`로 키를 설정한다. JSON에는 `{env:KL_API_KEY}` 참조를 그대로 둔다. OpenCode 1.19.6은 `--standalone`을 지정하면 즉시 실패한다. 지원 버전(v2.6.3에서 확인)에서 격리 서버를 쓸 때만 `task.command`의 `run` 뒤에 이 옵션을 추가한다.
+
 ```sh
 export OPENCODE_CONFIG="$PWD/config/opencode.local.json"
 export OPENCODE_DISABLE_MODELS_FETCH=true OPENCODE_DISABLE_AUTOUPDATE=true OPENCODE_DISABLE_DEFAULT_PLUGINS=true
