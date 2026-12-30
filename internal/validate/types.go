@@ -32,11 +32,23 @@ func (r Result) OK() bool {
 
 // SourceConfig describes one entry under kl.yaml "sources".
 type SourceConfig struct {
-	Name   string
-	Type   string
-	Path   string
-	Format string
-	Line   int
+	Name         string
+	Type         string
+	Path         string
+	Format       string
+	IgnoreMacros []string
+	Line         int
+}
+
+const CodeFormat = "code"
+
+// SupportedReadFormat checks the formats understood by kl read.
+func (s SourceConfig) SupportedReadFormat() bool {
+	switch s.Format {
+	case "", "confluence", "docx", "xlsx", "csv", "markdown", "pptx", CodeFormat:
+		return true
+	}
+	return false
 }
 
 // LinkRule describes allowed source ("from") and target ("to") kinds for a link type.

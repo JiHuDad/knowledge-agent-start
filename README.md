@@ -5,6 +5,7 @@
 ## 빠른 시작 (오프라인 Go 빌드)
 
 필요 Go 버전: **Go 1.24 이상** (`go.mod` 기준 `go 1.24`, 공식 배포 빌드/검증 `go1.27.5`)
+선택 의존성: C/C++ 코드(`format: code`)를 읽을 때는 JSON 출력을 지원하는 Universal Ctags(`ctags`)가 필요합니다(미설치 시 코드 파일만 `unsupported`로 보고되며 문서 처리는 정상 동작합니다).
 
 ```sh
 CGO_ENABLED=0 GOPROXY=off GOTOOLCHAIN=local GOWORK=off go build -mod=vendor -trimpath -o kl ./cmd/kl

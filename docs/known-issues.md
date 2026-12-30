@@ -53,7 +53,6 @@
   - 분할된 지시서가 `input_kb` 상한에 가깝게 채워지면 재시도 시 `partial`/`rejected`가 될 수 있습니다.
   - `run --limit`으로 `ready` 작업이 남아 있어도 종료 코드는 0입니다.
   - `--work read-out`처럼 읽기 출력 폴더와 같게 주면 `kl read`의 `report.json`을 덮어씁니다.
-  - `SIGHUP` 수신 시 실행 중인 AI CLI 프로세스와 임시 폴더가 남을 수 있습니다(`SIGINT`·`SIGTERM`은 정리).
   - 작업이 0건(예: 모든 블록이 `limit`)이면 `run`이 지시서 부재 오류(종료 2)를 반환합니다.
 
 ### 비밀값 제외·가림 한계
@@ -66,3 +65,14 @@
   - 띄어쓰기를 없애고 비교하므로 `암 호스` 등 무관한 단어가 포함되면 전체 표/시트/CSV가 제외될 수 있습니다.
   - 파일명이 알려진 비밀 형식(토큰·메일·사용자 `mask`)인 경우 지시서에서는 가려지지만 로컬 `report.*`·`order.json`·후보 출처 경로에는 남을 수 있으므로 로컬 보고서를 외부에 공유하지 마세요.
 - **패키지 한글 파일명 주의**: macOS 환경에서 생성된 패키지·아카이브(`dist/`, `src.tar.gz`) 내 한글 파일명이 NFD로 저장될 수 있어 Linux·Windows에서 실행할 경우 파일명 정규화 차이로 `attachment_missing`이 추가 보고될 수 있습니다.
+
+## C/C++ 코드 읽기 및 검증 (`format: code`)
+- **Universal Ctags 필요**: 실행 환경의 `PATH`에 JSON 출력을 지원하는 Universal Ctags(`ctags`)가 없으면 코드 파일만 `unsupported`로 보고됩니다(문서 처리는 정상 동작).
+- **전처리 조건 분기**: `#if A` / `void f(int x) {` / `#else` / `void f(long x) {` / `#endif` 뒤 공통 본문은 한 블록(`f(int x)`)으로 묶이며 다른 분기 서명은 별도 심볼로 분리되지 않습니다(원문은 보존).
+- **누락되는 구문**: 헤더의 최상위 함수 선언(`int f();`), 일부 `using`, `extern "C" {` 줄, 비ASCII/한글 식별자 함수(`void 점검() {}`)는 `unknown_element` 누락으로 남을 수 있습니다.
+- **`typedef` · 매크로 · 별칭**:
+  - `typedef struct tagPoint {…} Point;`의 headings는 `tagPoint` 기준입니다.
+  - 괄호 매크로와 반환형이 함수 이름과 같은 줄에 있으면(`STDMETHODIMP_(ULONG) CObj::AddRef()` 등) 매크로 호출이 심볼로 잡힐 수 있으며, `kl.yaml`의 `sources[].ignore_macros`에 매크로 이름을 넣어 우회할 수 있습니다.
+  - 익명 `typedef` 별칭이 같은 줄에 여럿이면(`} Zed, *PAlpha;`) 포인터 별칭이 heading으로 포함될 수 있습니다.
+- **오버로드·특수화 heading 구분**: Universal Ctags가 참조 한정자(`f() &`/`f() &&`)와 명시적 템플릿 특수화 인자(`g<int>()`/`g<long>()`)를 생략하므로 같은 파일 안에서는 `loc`로 구분합니다.
+- **인코딩 판별**: UTF-8이 아닌 Latin-1 원문(`25°C` 등)은 UTF-8 → CP949 판별 순서에 따라 CP949로 디코딩될 수 있습니다.

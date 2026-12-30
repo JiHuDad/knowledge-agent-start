@@ -1,0 +1,92 @@
+{
+  "ref": {
+    "source": "code",
+    "path": "pump_controller.cpp",
+    "revision": "",
+    "sha256": "1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35"
+  },
+  "status": "ok",
+  "blocks": [
+    {
+      "loc": "L3-L4",
+      "kind": "code_other",
+      "text": "namespace sample {\nnamespace pump {"
+    },
+    {
+      "loc": "L6-L6",
+      "kind": "code_function",
+      "text": "PumpController::PumpController() : running_(true), last_message_(\"\") {}",
+      "headings": [
+        "sample",
+        "pump",
+        "PumpController",
+        "PumpController()"
+      ]
+    },
+    {
+      "loc": "L8-L15",
+      "kind": "code_function",
+      "text": "// REQ-PUMP-007\nvoid PumpController::checkPressure(double bar) {\n    // 중괄호 { } 가 주석에 포함되어도 함수 경계가 깨지지 않아야 한다\n    if (bar > 12) {\n        last_message_ = \"overpressure {stop}\";\n        stop();\n    }\n}",
+      "headings": [
+        "sample",
+        "pump",
+        "PumpController",
+        "checkPressure(double bar)"
+      ]
+    },
+    {
+      "loc": "L17-L22",
+      "kind": "code_function",
+      "text": "void PumpController::checkPressure(double bar, bool emergency) {\n    if (emergency || bar > 12) {\n        last_message_ = R\"(emergency {stop} triggered)\";\n        stop();\n    }\n}",
+      "headings": [
+        "sample",
+        "pump",
+        "PumpController",
+        "checkPressure(double bar, bool emergency)"
+      ]
+    },
+    {
+      "loc": "L24-L26",
+      "kind": "code_function",
+      "text": "void PumpController::stop() {\n    running_ = false;\n}",
+      "headings": [
+        "sample",
+        "pump",
+        "PumpController",
+        "stop()"
+      ]
+    },
+    {
+      "loc": "L28-L31",
+      "kind": "code_function",
+      "text": "// REQ-PUMP-999\nvoid PumpController::flushLog() {\n    last_message_.clear();\n}",
+      "headings": [
+        "sample",
+        "pump",
+        "PumpController",
+        "flushLog()"
+      ]
+    },
+    {
+      "loc": "L33-L35",
+      "kind": "code_function",
+      "text": "bool PumpController::isRunning() const {\n    return running_;\n}",
+      "headings": [
+        "sample",
+        "pump",
+        "PumpController",
+        "isRunning() const"
+      ]
+    },
+    {
+      "loc": "L37-L38",
+      "kind": "code_other",
+      "text": "}  // namespace pump\n}  // namespace sample"
+    }
+  ],
+  "gaps": [],
+  "ignored": {
+    "blank_line": 8,
+    "include": 1
+  }
+}

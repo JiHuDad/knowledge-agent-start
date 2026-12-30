@@ -536,3 +536,35 @@ func TestSymlinkRejected(t *testing.T) {
 		t.Fatalf("expected item.symlink_rejected, got: %v", issues)
 	}
 }
+
+func TestSourceIgnoreMacros(t *testing.T) {
+	parse := func(fields string) (*Config, []Issue) {
+		data := `version: 1
+project: sample
+sources:
+  - {name: src, type: folder, path: src, ` + fields + `}
+kinds: {requirement: REQ}
+ids: "{kind}-{num}"
+links: {}
+templates: templates
+output: out
+`
+		return ParseConfig("kl.yaml", []byte(data), "/repo")
+	}
+	cfg, issues := parse("ignore_macros: [Q_DECLARE, _m2], format: code")
+	if len(issues) != 0 || strings.Join(cfg.Sources[0].IgnoreMacros, ",") != "Q_DECLARE,_m2" {
+		t.Fatal(cfg, issues)
+	}
+	for _, fields := range []string{
+		"ignore_macros: []", "format: markdown, ignore_macros: [Q_DECLARE]",
+		"format: code, ignore_macros: 'ABC'", "format: code, ignore_macros: [OK, '@file']",
+		"format: code, ignore_macros: [true]", "format: code, ignore_macros: [null]",
+		"format: code, ignore_macros: [{name: A}]", "format: code, ignore_macros: ['A(x)']",
+		"format: code, ignore_macros: [A+B]", "format: code, ignore_macros: ['A,B']",
+		"format: code, ignore_macros: [9ABC]", "format: code, ignore_macros: [한글]",
+	} {
+		if _, issues := parse(fields); !hasCode(issues, "config.invalid_source_field") {
+			t.Errorf("%q: %v", fields, issues)
+		}
+	}
+}

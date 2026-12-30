@@ -30,16 +30,22 @@ type commandRunner struct {
 // redacted in full. Only use the environment actually sent to this process.
 func cliRedactor(patterns, env []string) func(string) string {
 	patterns = slices.Clone(patterns)
+	// Keep ^ and $ matching individual lines in the combined diagnostic.
+	for i := range patterns {
+		patterns[i] = "(?m)" + patterns[i]
+	}
 	for _, entry := range env {
 		name, value, _ := strings.Cut(entry, "=")
 		switch strings.ToUpper(name) {
 		case "HOME", "PATH", "USERPROFILE", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT":
 			continue
 		}
-		if len(value) >= 4 {
-			// Only one stderr line is retained, even for a multiline credential.
+		if len(value) >= 4 || mask.SecretLabel(name) {
+			// Each line may be trimmed or reported without the rest of the value.
 			for _, line := range strings.FieldsFunc(value, func(r rune) bool { return r == '\r' || r == '\n' }) {
-				patterns = append(patterns, regexp.QuoteMeta(line))
+				if line = strings.TrimSpace(line); line != "" {
+					patterns = append(patterns, regexp.QuoteMeta(line))
+				}
 			}
 		}
 	}

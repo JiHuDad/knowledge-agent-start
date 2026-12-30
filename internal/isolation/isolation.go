@@ -65,20 +65,6 @@ func (c *capped) Write(p []byte) (int, error) {
 	return 0, errors.New("출력 상한 초과")
 }
 
-func (c *capped) redactedLine(redact func(string) string) string {
-	line := c.buf.String()
-	if i := strings.IndexAny(line, "\r\n"); i >= 0 {
-		line = line[:i]
-	} else if c.exceeded {
-		// 상한에서 잘린 비밀값은 가림 규칙으로 안전하게 식별할 수 없다.
-		return "[가림:stderr 상한 초과]"
-	}
-	if line == "" {
-		return ""
-	}
-	return strings.TrimSpace(redact(line))
-}
-
 // Run은 작업자를 실행해 stdout을 돌려준다. 시간 상한은 ctx의 마감이다. 마감이나 출력
 // 상한을 넘으면 작업자를 강제 종료한다. 작업자의 실패는 *Failure로, 호출자의 취소는
 // context.Canceled로 낸다.
@@ -87,7 +73,7 @@ func Run(ctx context.Context, spec Spec) ([]byte, error) {
 }
 
 // RunWithRedaction은 Run과 같되, redact를 주면 실패 시 종료 코드와 가린
-// stderr 첫 줄을 Detail에 담는다. 원문을 자르기 전에 가림을 적용한다.
+// stderr에서 내용이 있는 첫 세 줄을 Detail에 담는다.
 func RunWithRedaction(ctx context.Context, spec Spec, redact func(string) string) ([]byte, error) {
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -102,8 +88,8 @@ func RunWithRedaction(ctx context.Context, spec Spec, redact func(string) string
 			if state != nil && state.ExitCode() >= 0 {
 				detail += fmt.Sprintf(" (exit code %d)", state.ExitCode())
 			}
-			if line := stderr.redactedLine(redact); line != "" {
-				detail += ": stderr: " + line
+			if lines := stderr.redactedLines(redact); lines != "" {
+				detail += ": stderr: " + lines
 			}
 		}
 		return nil, &Failure{reason, detail}

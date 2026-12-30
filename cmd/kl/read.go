@@ -20,6 +20,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"kl/internal/ingest"
+	"kl/internal/ingest/code"
 	"kl/internal/isolation"
 	"kl/internal/mask"
 	"kl/internal/model"
@@ -40,7 +41,10 @@ var workerArgv = func(_ model.SourceRef, local, request string) []string {
 }
 
 // sourceSpec은 읽을 원본 하나다. path는 kl.yaml 위치 기준을 이미 적용한 경로다.
-type sourceSpec struct{ name, kind, path string }
+type sourceSpec struct {
+	name, kind, path, format string
+	ignoreMacros             []string
+}
 
 type readPlan struct {
 	specs        []sourceSpec
@@ -292,10 +296,7 @@ func planFromConfig(file string) (readPlan, error) {
 		default:
 			return readPlan{}, fmt.Errorf("%s:%d: 지원하지 않는 source type %q (folder, git, csv)", file, s.Line, s.Type)
 		}
-		// 형식은 확장자로 판단한다. 설계에 없는 format 값은 오타로 보고 막는다.
-		switch s.Format {
-		case "", "confluence", "docx", "xlsx", "csv", "markdown", "pptx":
-		default:
+		if !s.SupportedReadFormat() {
 			return readPlan{}, fmt.Errorf("%s:%d: 알 수 없는 source format %q", file, s.Line, s.Format)
 		}
 		p := filepath.FromSlash(s.Path)
@@ -309,7 +310,8 @@ func planFromConfig(file string) (readPlan, error) {
 		if s.Type != "csv" && !info.IsDir() {
 			return readPlan{}, fmt.Errorf("%s:%d: source %q는 폴더여야 함: %s", file, s.Line, s.Name, p)
 		}
-		plan.specs = append(plan.specs, sourceSpec{name: s.Name, kind: s.Type, path: p})
+		plan.specs = append(plan.specs, sourceSpec{name: s.Name, kind: s.Type, path: p, format: s.Format,
+			ignoreMacros: s.IgnoreMacros})
 	}
 	return plan, nil
 }
@@ -360,7 +362,9 @@ func reportRef(ref model.SourceRef) model.SourceRef {
 		switch ext {
 		case ".xhtml", ".docx", ".pptx", ".xlsx", ".md", ".csv":
 		default:
-			ext = ""
+			if !code.Supports(ref.Path) {
+				ext = ""
+			}
 		}
 		ref = model.SourceRef{Source: ref.Source, Path: fmt.Sprintf("omitted-%x%s", sha256.Sum256([]byte(ref.Path)), ext)}
 	}
@@ -436,10 +440,17 @@ func problem(ref model.SourceRef, status, reason, detail string) model.Document 
 // 그 문서의 결과로만 남긴다.
 func readOne(ctx context.Context, plan readPlan, l listed, ref model.SourceRef, work, exe string) model.Document {
 	ext := extension(ref.Path)
-	switch ext {
-	case ".xhtml", ".docx", ".pptx", ".xlsx", ".csv", ".md":
-	default:
-		return problem(ref, "unsupported", "unsupported", "지원하지 않는 확장자: "+ext)
+	// Code ingestion requires both an explicit code source and a supported suffix.
+	if l.spec.format == validate.CodeFormat {
+		if !code.Supports(ref.Path) {
+			return problem(ref, "unsupported", "unsupported", "지원하지 않는 코드 확장자: "+ext)
+		}
+	} else {
+		switch ext {
+		case ".xhtml", ".docx", ".pptx", ".xlsx", ".csv", ".md":
+		default:
+			return problem(ref, "unsupported", "unsupported", "지원하지 않는 확장자: "+ext)
+		}
 	}
 	ctx, cancel := context.WithTimeout(ctx, plan.timeout())
 	defer cancel()
@@ -464,7 +475,8 @@ func readOne(ctx context.Context, plan readPlan, l listed, ref model.SourceRef, 
 	}
 
 	req := workerRequest{
-		Ref: ref, Seconds: int(plan.timeout() / time.Second), MemoryMB: plan.memoryMB(),
+		IgnoreMacros: l.spec.ignoreMacros,
+		Ref:          ref, Seconds: int(plan.timeout() / time.Second), MemoryMB: plan.memoryMB(),
 		FileBytes: plan.fileBytes(), UnzipBytes: int64(plan.limits.UnzipMB) << 20,
 		ZipRatio: int64(plan.limits.ZipRatio), ZipEntries: plan.limits.ZipEntries,
 	}
@@ -472,9 +484,13 @@ func readOne(ctx context.Context, plan readPlan, l listed, ref model.SourceRef, 
 	if err != nil {
 		return problem(ref, "failed", "crash", err.Error())
 	}
+	var env []string
+	if l.spec.format == validate.CodeFormat {
+		env = []string{"PATH=" + os.Getenv("PATH")}
+	}
 	output, err := isolation.Run(ctx, isolation.Spec{
 		Path: exe, Args: workerArgv(ref, local, string(request)), Dir: dir,
-		MaxOutput: plan.outputBytes(), Limits: req.limits(),
+		Env: env, MaxOutput: plan.outputBytes(), Limits: req.limits(),
 	})
 	if err != nil {
 		var failure *isolation.Failure

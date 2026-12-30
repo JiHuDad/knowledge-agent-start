@@ -286,8 +286,9 @@ func TestSampleAEndToEnd(t *testing.T) {
 	tmp := t.TempDir()
 	cfg, out := filepath.Join(tmp, "kl.yaml"), filepath.Join(tmp, "out")
 	write(t, cfg, []byte(config(fmt.Sprintf(
-		"  - {name: docs, type: folder, path: %q}\n  - {name: wiki, type: folder, path: %q, format: confluence}\n",
-		filepath.ToSlash(filepath.Join(abs, "docs")), filepath.ToSlash(filepath.Join(abs, "wiki"))))))
+		"  - {name: docs, type: folder, path: %q}\n  - {name: wiki, type: folder, path: %q, format: confluence}\n  - {name: code, type: folder, path: %q, format: code}\n",
+		filepath.ToSlash(filepath.Join(abs, "docs")), filepath.ToSlash(filepath.Join(abs, "wiki")),
+		filepath.ToSlash(filepath.Join(abs, "src"))))))
 
 	code, stdout, stderr := kl("read", "--config", cfg, "--out", out)
 	if code != 1 { // 견본에는 손상·부분 문서가 있다.
@@ -323,10 +324,17 @@ func TestSampleAEndToEnd(t *testing.T) {
 		if strings.HasSuffix(rel, ".md.json") {
 			checkMarkdownSample(t, rel, got, want, r)
 		}
+		isCode := strings.HasPrefix(filepath.ToSlash(rel), "code/")
 		key := func(doc model.Document) string {
 			var b strings.Builder
 			fmt.Fprintln(&b, doc.Status)
+			if isCode {
+				fmt.Fprintf(&b, "ignored %v\n", doc.Ignored)
+			}
 			for _, bl := range doc.Blocks {
+				if isCode {
+					fmt.Fprintf(&b, "headings %q ", bl.Headings)
+				}
 				fmt.Fprintf(&b, "%s %s %q %d %d\n", bl.Loc, bl.Kind, normalize(bl.Text), bl.RowSpan, bl.ColSpan)
 			}
 			// 누락은 순서가 아니라 (loc, reason)으로 짝짓는다(설계 5절 3항).

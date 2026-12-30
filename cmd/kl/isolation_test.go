@@ -215,7 +215,7 @@ func checkGapsMatch(t *testing.T, out string) {
 	}
 }
 
-// 격리 예시 2
+// T142 예시 2
 func TestWorkerTimeout(t *testing.T) {
 	inject(t, "hang")
 	start := time.Now()
@@ -226,7 +226,7 @@ func TestWorkerTimeout(t *testing.T) {
 	}
 }
 
-// 격리 예시 3
+// T142 예시 3
 func TestWorkerCrash(t *testing.T) {
 	inject(t, "kill", "panic")
 	r, _ := faultRun(t, "", "kill-1.docx", "panic-1.docx")
@@ -234,7 +234,7 @@ func TestWorkerCrash(t *testing.T) {
 	wantFailed(t, r, "panic-1.docx", "crash")
 }
 
-// 격리 예시 4
+// T142 예시 4
 func TestWorkerOutputAndMemoryLimits(t *testing.T) {
 	inject(t, "flood", "oom", "garbage", "other")
 	r, _ := faultRun(t, "limits: {memory_mb: 128}\n", "flood-1.docx", "oom-1.docx", "garbage-1.docx", "other-1.docx")
@@ -244,7 +244,7 @@ func TestWorkerOutputAndMemoryLimits(t *testing.T) {
 	wantFailed(t, r, "other-1.docx", "corrupt")
 }
 
-// 격리 예시 5
+// T142 예시 5
 func TestWorkerEnvironmentIsEmpty(t *testing.T) {
 	t.Setenv("KL_TEST_SECRET", "topsecret")
 	seen := inject(t, "env")
@@ -328,7 +328,7 @@ const unreferencedPage = `<p>배관 확인</p><ac:image><ri:attachment ri:filena
 	`<ac:image><ri:attachment ri:filename="other.png"><ri:page ri:content-title="다른 페이지"/></ri:attachment></ac:image>` +
 	`<p><ac:link><ri:attachment ri:filename="linked.pdf"/></ac:link></p>`
 
-// 격리 예시 6: 첨부 폴더 회귀
+// T142 예시 6: N-1 회귀
 func TestUnreferencedAttachmentIsReported(t *testing.T) {
 	dir, out := t.TempDir(), t.TempDir()
 	write(t, filepath.Join(dir, "page.xhtml"), []byte(unreferencedPage))

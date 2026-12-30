@@ -1,0 +1,18 @@
+{
+  "ref": {
+    "source": "code",
+    "path": "corrupt.cpp",
+    "revision": "",
+    "sha256": "544a0ce57b5d21719354b9ccc90f25b9752ea5f7a3149c3d5fff9d80d29bf551"
+  },
+  "status": "failed",
+  "blocks": [],
+  "gaps": [
+    {
+      "loc": "document",
+      "reason": "corrupt",
+      "detail": "유효한 UTF-8 또는 CP949 인코딩이 아니며 NUL 바이트가 포함됨"
+    }
+  ],
+  "ignored": {}
+}

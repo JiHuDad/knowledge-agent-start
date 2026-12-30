@@ -1,0 +1,55 @@
+{
+  "ref": {
+    "source": "code",
+    "path": "complex_macros.h",
+    "revision": "",
+    "sha256": "9f56fa762d7623d088809a020d2e291ccd37bdfcbe6f1f3726fd1e3af23afdd8"
+  },
+  "status": "partial",
+  "blocks": [
+    {
+      "loc": "L2-L2",
+      "kind": "code_macro",
+      "text": "#define SAMPLE_COMPLEX_MACROS_H",
+      "headings": [
+        "SAMPLE_COMPLEX_MACROS_H"
+      ]
+    },
+    {
+      "loc": "L4-L4",
+      "kind": "code_macro",
+      "text": "#define BEGIN_PUMP_BLOCK(name) void name() {",
+      "headings": [
+        "BEGIN_PUMP_BLOCK"
+      ]
+    },
+    {
+      "loc": "L5-L5",
+      "kind": "code_macro",
+      "text": "#define END_PUMP_BLOCK }",
+      "headings": [
+        "END_PUMP_BLOCK"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "loc": "L1-L1",
+      "reason": "macro",
+      "detail": "전처리기 분기 지시문(#ifndef)"
+    },
+    {
+      "loc": "L7-L14",
+      "reason": "macro",
+      "detail": "전처리기 분기(#if/#else)와 매크로로 감싼 블록은 전개 없이 심볼을 나눌 수 없음"
+    },
+    {
+      "loc": "L16-L16",
+      "reason": "macro",
+      "detail": "전처리기 분기 지시문(#endif)"
+    }
+  ],
+  "ignored": {
+    "blank_line": 3
+  }
+}

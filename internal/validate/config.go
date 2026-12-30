@@ -287,6 +287,8 @@ func ParseConfig(file string, data []byte, baseDir string) (*Config, []Issue) {
 	return cfg, issues
 }
 
+var macroIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
 func parseSources(file string, node *yamlNode) ([]SourceConfig, []Issue) {
 	var issues []Issue
 	if node.Kind != yamlSequence {
@@ -309,10 +311,11 @@ func parseSources(file string, node *yamlNode) ([]SourceConfig, []Issue) {
 	}
 
 	allowed := map[string]bool{
-		"name":   true,
-		"type":   true,
-		"path":   true,
-		"format": true,
+		"name":          true,
+		"type":          true,
+		"path":          true,
+		"format":        true,
+		"ignore_macros": true,
 	}
 	seenNames := map[string]int{}
 	var srcs []SourceConfig
@@ -328,6 +331,7 @@ func parseSources(file string, node *yamlNode) ([]SourceConfig, []Issue) {
 			continue
 		}
 		sc := SourceConfig{Line: item.Line}
+		var macros *yamlNode
 		present := map[string]bool{}
 		for _, e := range item.MapItems {
 			if !allowed[e.Key] {
@@ -340,6 +344,10 @@ func parseSources(file string, node *yamlNode) ([]SourceConfig, []Issue) {
 				continue
 			}
 			present[e.Key] = true
+			if e.Key == "ignore_macros" {
+				macros = e.Value
+				continue
+			}
 			if e.Value.Kind != yamlScalar {
 				issues = append(issues, Issue{
 					File:    file,
@@ -361,6 +369,21 @@ func parseSources(file string, node *yamlNode) ([]SourceConfig, []Issue) {
 			}
 		}
 
+		if macros != nil {
+			if sc.Format != CodeFormat || macros.Kind != yamlSequence {
+				issues = append(issues, Issue{File: file, Line: macros.Line, Code: "config.invalid_source_field",
+					Message: "sources.ignore_macros requires format: code and a list of C identifiers"})
+			} else {
+				for _, m := range macros.SeqItems {
+					if m.Kind != yamlScalar || m.Tag != "!!str" || !macroIdentifier.MatchString(m.Value) {
+						issues = append(issues, Issue{File: file, Line: m.Line, Code: "config.invalid_source_field",
+							Message: "sources.ignore_macros entries must be C identifiers"})
+						continue
+					}
+					sc.IgnoreMacros = append(sc.IgnoreMacros, m.Value)
+				}
+			}
+		}
 		for _, req := range []string{"name", "type", "path"} {
 			if !present[req] {
 				issues = append(issues, Issue{

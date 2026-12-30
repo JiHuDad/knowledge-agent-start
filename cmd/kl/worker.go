@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"time"
 
 	"kl/internal/ingest"
+	"kl/internal/ingest/code"
 	"kl/internal/ingest/confluence"
 	"kl/internal/ingest/docx"
 	"kl/internal/ingest/markdown"
@@ -29,20 +31,21 @@ const workerCommand = "__read-worker"
 const workerGrace = 5 * time.Second
 
 type workerRequest struct {
-	Ref        model.SourceRef `json:"ref"`
-	Seconds    int             `json:"seconds"`
-	MemoryMB   int             `json:"memory_mb"`
-	FileBytes  int64           `json:"file_bytes"`
-	UnzipBytes int64           `json:"unzip_bytes"`
-	ZipRatio   int64           `json:"zip_ratio"`
-	ZipEntries int             `json:"zip_entries"`
+	Ref          model.SourceRef `json:"ref"`
+	Seconds      int             `json:"seconds"`
+	MemoryMB     int             `json:"memory_mb"`
+	FileBytes    int64           `json:"file_bytes"`
+	UnzipBytes   int64           `json:"unzip_bytes"`
+	ZipRatio     int64           `json:"zip_ratio"`
+	ZipEntries   int             `json:"zip_entries"`
+	IgnoreMacros []string        `json:"ignore_macros,omitempty"`
 }
 
 func (r workerRequest) limits() isolation.Limits {
 	return isolation.Limits{MemoryBytes: int64(r.MemoryMB) << 20, CPUSeconds: r.Seconds}
 }
 
-// fileReader는 ingest.Reader 계약이다.
+// fileReader는 plan/design/0.md 1절의 ingest.Reader 계약이다.
 type fileReader interface {
 	Read(ctx context.Context, ref model.SourceRef, path string) (model.Document, error)
 }
@@ -108,7 +111,11 @@ func readCopy(ctx context.Context, req workerRequest, local string) model.Docume
 		reader = xlsx.Reader{Limits: xlsx.Limits{FileBytes: req.FileBytes, UnzipBytes: req.UnzipBytes,
 			ZipRatio: req.ZipRatio, ZipEntries: req.ZipEntries}}
 	default:
-		return problem(ref, "unsupported", "unsupported", "지원하지 않는 확장자: "+ext)
+		if !code.Supports(ref.Path) {
+			return problem(ref, "unsupported", "unsupported", "지원하지 않는 확장자: "+ext)
+		}
+		// 작업자가 강제 종료돼도 부모가 사본과 함께 Ctags 입력을 정리한다.
+		reader = code.Reader{MaxBytes: req.FileBytes, TempDir: filepath.Dir(local), IgnoreMacros: req.IgnoreMacros}
 	}
 	doc, err := reader.Read(ctx, ref, local)
 	if err != nil {

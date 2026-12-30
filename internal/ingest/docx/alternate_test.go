@@ -1,6 +1,6 @@
 package docx_test
 
-// 대체 구문 및 표 회귀 시험.
+// T129 차단 결함의 회귀 시험.
 
 import (
 	"context"

@@ -185,7 +185,11 @@ func (s Summary) markdown() string {
 			line("%s/%s · partial", skip.Ref.Source, skip.Ref.Path)
 			reported[id] = true
 		}
-		line("%s/%s %s %s", skip.Ref.Source, skip.Ref.Path, skip.Loc, skip.Reason)
+		reason := skip.Reason
+		if reason == "not_applicable" {
+			reason += " (대상 아님)"
+		}
+		line("%s/%s %s %s", skip.Ref.Source, skip.Ref.Path, skip.Loc, reason)
 	}
 	for _, o := range s.Orders {
 		st := s.States[o.ID]

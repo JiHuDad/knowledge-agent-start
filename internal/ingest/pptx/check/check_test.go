@@ -8,7 +8,7 @@ import (
 	"kl/internal/model"
 )
 
-// 수기 정답은 Ref와 Gap.Sources를 생략한다. 부품의 경로와
+// T145의 수기 정답은 Ref와 Gap.Sources를 생략한다. 부품의 경로와
 // 동명 형제 번호만 보충하고 읽기 코드 없이 실제 사본을 대사한다.
 func TestAnswers(t *testing.T) {
 	for _, name := range []string{"정상", "복합"} {

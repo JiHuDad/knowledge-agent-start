@@ -1,0 +1,48 @@
+{
+  "ref": {
+    "source": "code",
+    "path": "cp949_sensor.cpp",
+    "revision": "",
+    "sha256": "181f3b876cd0f76117703451aa277812556c68dade61de6a6d87d89f5affca7c"
+  },
+  "status": "ok",
+  "blocks": [
+    {
+      "loc": "L1-L1",
+      "kind": "code_comment",
+      "text": "// 압력 센서 보정 모듈 (CP949 인코딩 견본)"
+    },
+    {
+      "loc": "L2-L2",
+      "kind": "code_other",
+      "text": "namespace sample {"
+    },
+    {
+      "loc": "L4-L5",
+      "kind": "code_const",
+      "text": "// 기본 센서 오프셋 상수\nconstexpr double kSensorOffsetBar = 0.25;",
+      "headings": [
+        "sample",
+        "kSensorOffsetBar"
+      ]
+    },
+    {
+      "loc": "L7-L10",
+      "kind": "code_function",
+      "text": "// 센서 원시값을 bar 단위로 변환한다\ndouble readPressureBar(int raw) {\n    return (static_cast<double>(raw) * 0.01) - kSensorOffsetBar;\n}",
+      "headings": [
+        "sample",
+        "readPressureBar(int raw)"
+      ]
+    },
+    {
+      "loc": "L12-L12",
+      "kind": "code_other",
+      "text": "}  // namespace sample"
+    }
+  ],
+  "gaps": [],
+  "ignored": {
+    "blank_line": 3
+  }
+}

@@ -46,7 +46,7 @@ func check(t *testing.T, cases []expect) {
 	}
 }
 
-// Confluence 요소 추적 및 누락 경계 회귀 사례.
+// T102 인수 차단 근거의 독립 사례. 기대값은 QA 보고서와 설계 계약 4절에서 왔다.
 func TestT102Independent(t *testing.T) {
 	check(t, []expect{
 		{name: "1 그림과 하위 목록",
@@ -151,7 +151,7 @@ func TestNorm(t *testing.T) {
 	}
 }
 
-// 참조 요소 안의 예상 밖 요소는 unknown_element로 보고한다.
+// T104: 참조 요소 안의 예상 밖 요소는 unknown_element로 보고한다.
 func TestT104InsidePage(t *testing.T) {
 	check(t, []expect{
 		{name: "링크",

@@ -198,7 +198,7 @@ func TestDroppedValuesReported(t *testing.T) {
 	}
 }
 
-// 참조 하나의 복수 사유 중복 집계 방지 회귀 시험.
+// T107 반례. 참조 하나의 두 사유(두 행)는 비차단 중복이며 단위는 한 번만 센다.
 func TestT107(t *testing.T) {
 	for n := 1; n <= 2; n++ {
 		d, _, _ := saved(t, Reader{}, "<p>A"+strings.Repeat("<ac:link><ri:blog-post>MARK</ri:blog-post></ac:link>", n)+"</p>")

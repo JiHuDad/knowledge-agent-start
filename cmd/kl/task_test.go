@@ -64,8 +64,10 @@ func TestTaskHelper(t *testing.T) {
 		fmt.Fprintln(os.Stderr, "overflow sk-syntheticOverflow")
 		fmt.Print(strings.Repeat("a", 2048))
 	case "diagnostic":
-		fmt.Fprintln(os.Stderr, "거부 sk-syntheticABC 사번-123456", os.Getenv("KL_API_KEY"), "user@example.test")
-		fmt.Fprintln(os.Stderr, "SECOND_LINE")
+		fmt.Fprint(os.Stderr, "\x1b[2K\r\n  \x1b[31m\x1b[0m\t\n")
+		fmt.Fprintln(os.Stderr, "  \x1b[31m거부\x1b[0m sk-syntheticABC 사번-123456", os.Getenv("KL_API_KEY"), "user@example.test  ")
+		fmt.Fprint(os.Stderr, "\x1b]0;hiddenTitle\x07인증 Bear\x1b[1mer syntheticToken\x1b[0m\r")
+		fmt.Fprint(os.Stderr, "\x1b[2A재시도 sk-syn\x1b[32mtheticXYZ\x1b[0m\r\nFOURTH_LINE\nFIFTH_LINE\n")
 		os.Exit(2)
 	case "long-stderr":
 		fmt.Fprintln(os.Stderr, strings.Repeat("x", (64<<10)-6)+os.Getenv("KL_API_KEY"))
@@ -304,8 +306,8 @@ func TestTaskCLIFailures(t *testing.T) {
 			x.invoke(t, code, "run")
 			x.calls(t, strings.Repeat(mode, min(n, 3)))
 			stats := readJSON[task.Statistics](t, filepath.Join(x.work, "summary.json"))
-			codeName := map[string]string{"timeout": "cli_timeout", "fail": "cli_crash", "limit": "limit"}[mode]
-			if stats.Failures[codeName] != min(n, 3) || stats.States["failed"] != min(n, 3) || stats.CLIMS <= 0 {
+			codeName := map[string]string{"timeout": "cli_timeout", "fail": "cli_crash", "limit": "cli_limit"}[mode]
+			if len(stats.Failures) != 1 || stats.Failures[codeName] != min(n, 3) || stats.States["failed"] != min(n, 3) || stats.CLIMS <= 0 {
 				t.Fatal(mode, stats)
 			}
 			x.invoke(t, 1, "check")
@@ -343,21 +345,24 @@ func TestTaskMaskedCLIDiagnostic(t *testing.T) {
 	s := x.summary(t)
 	id := s.Orders[0].ID
 	failure := s.States[id].Failure
-	if s.States[id].Phase != "failed" || !strings.Contains(failure, "exit code 2") ||
-		!strings.Contains(failure, "stderr: 거부 [가림:secret] [가림:custom] [가림:custom] [가림:email]") {
-		t.Fatal("missing exit code or masked first line")
+	const want = "CLI crash: 작업자 비정상 종료 (exit code 2): stderr: 거부 [가림:secret] [가림:custom] [가림:custom] [가림:email]\n" +
+		"인증 [가림:secret]\n재시도 [가림:secret]"
+	if s.States[id].Phase != "failed" || failure != want {
+		t.Fatal("expected exit code 2 and three masked lines")
 	}
-	if !strings.Contains(string(taskBytes(t, filepath.Join(x.work, "report.md"))), failure) {
+	md := "    CLI 실패 " + strings.ReplaceAll(want, "\n", "\n    ") + "\n"
+	if !strings.Contains(string(taskBytes(t, filepath.Join(x.work, "report.md"))), md) {
 		t.Fatal("Markdown and JSON diagnostics differ")
 	}
-	secrets := []string{key, "sk-syntheticABC", "사번-123456", "user@example.test", "SECOND_LINE"}
+	secrets := []string{key, "sk-syntheticABC", "사번-123456", "user@example.test", "syntheticToken", "sk-syntheticXYZ",
+		"FOURTH_LINE", "FIFTH_LINE", "hiddenTitle", "\x1b", "\\u001b", "\r"}
 	x.noSecret(t, secrets...)
 	auto := string(taskBytes(t, filepath.Join(x.work, "summary.json")))
 	code, out, errOut := kl("summary", "--task", x.work)
 	if code != 0 || strings.TrimSpace(out) != auto || !strings.Contains(auto, `"cli_crash": 1`) {
 		t.Fatal("expected one CLI crash in both summaries")
 	}
-	for _, text := range append(secrets, "거부", "exit code", "stderr", "[가림:") {
+	for _, text := range append(secrets, "거부", "인증", "재시도", "exit code", "stderr", "[가림:") {
 		if strings.Contains(out+errOut+diag, text) {
 			t.Fatal("private diagnostic escaped to summary or console")
 		}
@@ -376,8 +381,12 @@ func TestCLIRedactor(t *testing.T) {
 	if got := cliRedactor([]string{"["}, nil)("hidden"); !strings.HasPrefix(got, "[가림:") {
 		t.Fatal("invalid mask must fail closed")
 	}
-	if got := cliRedactor(nil, []string{"KL_API_KEY=firstPart\r\nsecondPart"})("denied firstPart"); got != "denied [가림:custom]" {
-		t.Fatal("multiline credential exposed")
+	redact = cliRedactor([]string{"^local-only$"}, []string{"KL_API_KEY=firstPart\r\n secondPart ", "TOKEN=abc"})
+	if got := redact("denied firstPart\nlocal-only\nsecondPart abc"); got != "denied [가림:custom]\n[가림:custom]\n[가림:custom] [가림:custom]" {
+		t.Fatal("multiline credential, anchored mask or short token exposed")
+	}
+	if got := redact("denied\n-----BEGIN PRIVATE KEY-----\nsyntheticPayload"); got != "denied\n[가림:secret]" {
+		t.Fatal("incomplete private key exposed")
 	}
 }
 

@@ -1,0 +1,65 @@
+{
+  "ref": {
+    "source": "code",
+    "path": "pump_controller.h",
+    "revision": "",
+    "sha256": "42868cd4192acdf4d60b2343f7c2c5149cb2b4f72968a97f56da19a00ad98310"
+  },
+  "status": "partial",
+  "blocks": [
+    {
+      "loc": "L2-L2",
+      "kind": "code_macro",
+      "text": "#define SAMPLE_PUMP_CONTROLLER_H",
+      "headings": [
+        "SAMPLE_PUMP_CONTROLLER_H"
+      ]
+    },
+    {
+      "loc": "L6-L7",
+      "kind": "code_other",
+      "text": "namespace sample {\nnamespace pump {"
+    },
+    {
+      "loc": "L9-L10",
+      "kind": "code_const",
+      "text": "// 기본 과압 임계치 상수\nconstexpr double kDefaultPressureLimitBar = 10.0;",
+      "headings": [
+        "sample",
+        "pump",
+        "kDefaultPressureLimitBar"
+      ]
+    },
+    {
+      "loc": "L12-L25",
+      "kind": "code_type",
+      "text": "// 가상 펌프 제어기 클래스\nclass PumpController {\npublic:\n    PumpController();\n    void checkPressure(double bar);\n    void checkPressure(double bar, bool emergency);\n    void stop();\n    void flushLog();\n    bool isRunning() const;\n\nprivate:\n    bool running_;\n    std::string last_message_;\n};",
+      "headings": [
+        "sample",
+        "pump",
+        "PumpController"
+      ]
+    },
+    {
+      "loc": "L27-L28",
+      "kind": "code_other",
+      "text": "}  // namespace pump\n}  // namespace sample"
+    }
+  ],
+  "gaps": [
+    {
+      "loc": "L1-L1",
+      "reason": "macro",
+      "detail": "전처리기 분기 지시문(#ifndef)"
+    },
+    {
+      "loc": "L30-L30",
+      "reason": "macro",
+      "detail": "전처리기 분기 지시문(#endif)"
+    }
+  ],
+  "ignored": {
+    "blank_line": 6,
+    "include": 1
+  }
+}

@@ -41,6 +41,20 @@ func inputLimit(cfg *validate.Config) int {
 	return kb * 1024
 }
 
+func codeDocument(sources []validate.SourceConfig, doc model.Document) bool {
+	for _, src := range sources {
+		if src.Name == doc.Ref.Source && src.Format == validate.CodeFormat {
+			return true
+		}
+	}
+	for _, block := range doc.Blocks {
+		if !strings.HasPrefix(block.Kind, "code_") {
+			return false
+		}
+	}
+	return len(doc.Blocks) > 0
+}
+
 // plan regenerates the exact masked inputs before inspecting any saved answers.
 func (b *batch) plan(docs []model.Document) (Summary, error) {
 	cfg, inputs := b.cfg, b.inputs
@@ -68,6 +82,10 @@ func (b *batch) plan(docs []model.Document) (Summary, error) {
 			safe := model.SourceRef{Source: doc.Ref.Source, Path: orderID(doc.Ref, 0)}
 			result.Skipped = append(result.Skipped, Skipped{safe, "filename", "secret"})
 			b.prepared[safe] = preparedDocument{omitted: true}
+			continue
+		}
+		if codeDocument(cfg.Sources, doc) {
+			result.Skipped = append(result.Skipped, Skipped{doc.Ref, "document", "not_applicable"})
 			continue
 		}
 		if doc.Status != "ok" && doc.Status != "partial" || len(doc.Blocks) == 0 {

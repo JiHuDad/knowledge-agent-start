@@ -44,7 +44,7 @@ func documentKind(kind string) string {
 
 func gapCode(reason string) string {
 	switch reason {
-	case "image", "chart", "diagram", "equation", "embedded_object", "deleted_text", "macro", "external_ref",
+	case "image", "chart", "diagram", "equation", "embedded_object", "deleted_text", "macro", "ambiguous_macro", "external_ref",
 		"attachment_missing", "metadata_missing", "unknown_element", "empty", "encrypted", "corrupt", "limit",
 		"timeout", "crash", "unsupported", "verification_failed", "invalid_utf8", "secret_omitted":
 		return reason
@@ -143,8 +143,8 @@ func (s Summary) Statistics() Statistics {
 			switch reason {
 			case "CLI timeout", "cli_timeout", "context deadline exceeded":
 				fail["cli_timeout"]++
-			case "CLI limit", "limit":
-				fail["limit"]++
+			case "CLI limit", "cli_limit", "limit":
+				fail["cli_limit"]++
 			default:
 				fail["cli_crash"]++
 			}

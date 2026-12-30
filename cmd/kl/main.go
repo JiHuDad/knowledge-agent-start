@@ -14,7 +14,7 @@ import (
 // version은 빌드할 때 -ldflags "-X main.version=..."로 바꿀 수 있다.
 var version = "0.1.0"
 
-// 종료 코드 정의.
+// 종료 코드(plan/design/0.md 1절).
 const (
 	exitOK          = 0 // 모두 정상
 	exitFindings    = 1 // 끝까지 실행했으나 누락·실패·위반 있음

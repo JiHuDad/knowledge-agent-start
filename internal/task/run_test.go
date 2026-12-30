@@ -415,7 +415,7 @@ func TestLegacySavedDigestAndNumberReuse(t *testing.T) {
 	}
 	id := s.Orders[0].ID
 	st := s.States[id]
-	st.Reservations = nil // Legacy state with only item_ids and result_sha256.
+	st.Reservations = nil // Pre-T170 state with only item_ids and result_sha256.
 	if err := writeJSON(filepath.Join(work, id, "state.json"), st); err != nil {
 		t.Fatal(err)
 	}

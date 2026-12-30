@@ -29,6 +29,12 @@ func TestMain(m *testing.M) {
 			if _, err := io.Copy(os.Stdout, os.Stdin); err != nil {
 				os.Exit(3)
 			}
+		case "diagnostic":
+			fmt.Fprint(os.Stderr, "\x1b[2K\r\n \x1b[31m\x1b[0m\t\n")
+			fmt.Fprintln(os.Stderr, "\x1b[31m  거부\x1b[0m", os.Getenv("KL_API_KEY"))
+			fmt.Fprint(os.Stderr, "\x1b]0;hidden\x07인증 Bear\x1b[1mer syntheticToken  \r")
+			fmt.Fprint(os.Stderr, "\x1b]8;;hidden\x1b\\실패 sk-syntheticKey\x1b]8;;\x1b\\\nfour\nfive\n")
+			os.Exit(2)
 		case "spawn": // 손자 프로세스가 stdout을 붙든 채 남는다.
 			child := exec.Command(os.Args[0], "__child", "sleep")
 			child.Stdout = os.Stdout
@@ -80,6 +86,46 @@ func TestRunStdin(t *testing.T) {
 	out, err := Run(context.Background(), s)
 	if err != nil || string(out) != "order-data" {
 		t.Fatalf("out=%q err=%v", out, err)
+	}
+}
+
+func TestRunRedactedStderr(t *testing.T) {
+	s := spec(t, "diagnostic")
+	s.Env = []string{"KL_API_KEY=syntheticLiteral"}
+	redact := strings.NewReplacer("syntheticLiteral", "[literal]", "Bearer syntheticToken", "[bearer]", "sk-syntheticKey", "[key]")
+	out, err := RunWithRedaction(t.Context(), s, redact.Replace)
+	var f *Failure
+	const want = "작업자 비정상 종료 (exit code 2): stderr: 거부 [literal]\n인증 [bearer]\n실패 [key]"
+	if out != nil || !errors.As(err, &f) || f.Reason != "crash" || f.Detail != want {
+		t.Fatalf("unexpected CLI failure: %v", err)
+	}
+}
+
+func TestRedactedStderrBoundary(t *testing.T) {
+	const marker = "[가림:stderr 상한 초과]"
+	for _, tc := range []struct {
+		name, kept, extra, want string
+	}{
+		{"empty", " \r\n\x1b[2K", "", ""},
+		{"exact", "one\ntwo\nthree", "", "one\ntwo\nthree"},
+		{"partial first", "\n \nprivate", "Key", marker},
+		{"partial second", "one\r\n\x1b[31mprivate", "Key", "one\n" + marker},
+		{"partial third", "one\n\ntwo\rprivate", "Key\n", "one\ntwo\n" + marker},
+		{"after newline", "one\ntwo\n", "privateKey", "one\ntwo\n" + marker},
+		{"after third", "one\ntwo\nthree\r", "\nprivateKey", "one\ntwo\nthree"},
+		{"inside OSC", "one\nprivate\x1b]title\n", "\x07Key", "one\n" + marker},
+		{"controls", "\x1b7\x1b(B\x1b[?25l한글\x00\x07\x1b[2A\x1b8\n\x1bPpayload\x1b\\끝", "", "한글\n끝"},
+		{"C1", "\x9b31m경고\u009b0m\u009dtitle\x9c\nC:\\작업 폴더", "", "경고\nC:\\작업 폴더"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := capped{limit: int64(len(tc.kept))}
+			if _, err := c.Write([]byte(tc.kept + tc.extra)); err != nil {
+				t.Fatal(err)
+			}
+			if got := c.redactedLines(func(s string) string { return s }); got != tc.want {
+				t.Fatalf("got %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
 

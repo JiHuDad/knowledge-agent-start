@@ -1,6 +1,6 @@
 package markdown_test
 
-// Markdown 읽기·검증 경계 회귀 시험. 기대값은 원본에서 직접 적었다.
+// T140의 차단 결함 B1~B9, A1~A3 회귀 시험. 기대값은 원본에서 직접 적었다.
 // readAndVerify는 모든 입력에서 독립 검증기까지 통과하는지 본다.
 
 import (

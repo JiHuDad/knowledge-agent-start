@@ -1,0 +1,46 @@
+{
+  "ref": {
+    "source": "code",
+    "path": "pump_controller_test.cpp",
+    "revision": "",
+    "sha256": "5223c4faa172ef3cf011a386758d39dd214a209575689c53bbb4fe2275fd1ab1"
+  },
+  "status": "ok",
+  "blocks": [
+    {
+      "loc": "L5-L6",
+      "kind": "code_other",
+      "text": "namespace sample {\nnamespace pump {"
+    },
+    {
+      "loc": "L8-L13",
+      "kind": "code_function",
+      "text": "// REQ-PUMP-007\nvoid testOverpressureStopsPump() {\n    PumpController controller;\n    controller.checkPressure(12.5);\n    assert(!controller.isRunning());\n}",
+      "headings": [
+        "sample",
+        "pump",
+        "testOverpressureStopsPump()"
+      ]
+    },
+    {
+      "loc": "L15-L19",
+      "kind": "code_function",
+      "text": "void testNormalPressureKeepsPumpRunning() {\n    PumpController controller;\n    controller.checkPressure(8.0);\n    assert(controller.isRunning());\n}",
+      "headings": [
+        "sample",
+        "pump",
+        "testNormalPressureKeepsPumpRunning()"
+      ]
+    },
+    {
+      "loc": "L21-L22",
+      "kind": "code_other",
+      "text": "}  // namespace pump\n}  // namespace sample"
+    }
+  ],
+  "gaps": [],
+  "ignored": {
+    "blank_line": 5,
+    "include": 2
+  }
+}
