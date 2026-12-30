@@ -11,17 +11,46 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
-	"syscall"
 	"time"
 
 	"kl/internal/isolation"
+	"kl/internal/mask"
 	"kl/internal/task"
 	"kl/internal/validate"
 )
 
 type commandRunner struct {
 	cfg *validate.Config
+}
+
+// Match literals together with the other rules so overlapping matches are
+// redacted in full. Only use the environment actually sent to this process.
+func cliRedactor(patterns, env []string) func(string) string {
+	patterns = slices.Clone(patterns)
+	for _, entry := range env {
+		name, value, _ := strings.Cut(entry, "=")
+		switch strings.ToUpper(name) {
+		case "HOME", "PATH", "USERPROFILE", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT":
+			continue
+		}
+		if len(value) >= 4 {
+			// Only one stderr line is retained, even for a multiline credential.
+			for _, line := range strings.FieldsFunc(value, func(r rune) bool { return r == '\r' || r == '\n' }) {
+				patterns = append(patterns, regexp.QuoteMeta(line))
+			}
+		}
+	}
+	m, err := mask.New(patterns)
+	if err != nil {
+		return func(string) string { return "[가림:mask 오류]" }
+	}
+	return func(s string) string {
+		text, _ := m.Text(s)
+		return text
+	}
 }
 
 func (r commandRunner) Run(ctx context.Context, order []byte) ([]byte, error) {
@@ -53,13 +82,12 @@ func (r commandRunner) Run(ctx context.Context, order []byte) ([]byte, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(seconds)*time.Second)
 	defer cancel()
-	data, err := isolation.Run(ctx, isolation.Spec{
+	data, err := isolation.RunWithRedaction(ctx, isolation.Spec{
 		Path: path, Args: t.Command[1:], Dir: dir, Env: env, Stdin: bytes.NewReader(order), MaxOutput: int64(kb) * 1024,
-	})
-	// A CLI can echo environment values and raw input on stderr.
+	}, cliRedactor(t.Mask, env))
 	var failure *isolation.Failure
 	if errors.As(err, &failure) {
-		return nil, fmt.Errorf("CLI %s", failure.Reason)
+		return nil, fmt.Errorf("CLI %s", failure)
 	}
 	return data, err
 }
@@ -128,7 +156,7 @@ func runTask(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if action == "make" {
 		s, err = task.Make(cfg, docs, *work)
 	} else {
-		ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+		ctx, stop := signal.NotifyContext(ctx, terminationSignals...)
 		defer stop()
 		var stats task.ReadStats
 		if filepath.Base(filepath.Clean(*dir)) == "read" {

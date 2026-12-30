@@ -58,9 +58,18 @@ func TestTaskHelper(t *testing.T) {
 			fmt.Print("invalid")
 		}
 	case "timeout":
+		fmt.Fprintln(os.Stderr, "waiting sk-syntheticTimeout")
 		time.Sleep(30 * time.Second)
 	case "limit":
+		fmt.Fprintln(os.Stderr, "overflow sk-syntheticOverflow")
 		fmt.Print(strings.Repeat("a", 2048))
+	case "diagnostic":
+		fmt.Fprintln(os.Stderr, "거부 sk-syntheticABC 사번-123456", os.Getenv("KL_API_KEY"), "user@example.test")
+		fmt.Fprintln(os.Stderr, "SECOND_LINE")
+		os.Exit(2)
+	case "long-stderr":
+		fmt.Fprintln(os.Stderr, strings.Repeat("x", (64<<10)-6)+os.Getenv("KL_API_KEY"))
+		os.Exit(2)
 	case "fail":
 		fmt.Fprintln(os.Stderr, log)
 		os.Exit(15)
@@ -312,8 +321,96 @@ func TestTaskCLIFailures(t *testing.T) {
 					(mode != "fail" && !strings.Contains(st.Failure, mode)) {
 					t.Fatal(st)
 				}
+				want := map[string]string{"timeout": "waiting [가림:secret]", "limit": "overflow [가림:secret]", "fail": "exit code 15"}[mode]
+				if !strings.Contains(st.Failure, want) || strings.Contains(st.Failure, "sk-synthetic") {
+					t.Fatalf("%s: missing or unsafe diagnostic", mode)
+				}
 			}
 		})
+	}
+}
+
+func TestTaskMaskedCLIDiagnostic(t *testing.T) {
+	x := taskSample(t, 1)
+	const key = "fake.+[key]=only"
+	t.Setenv("KL_API_KEY", key)
+	x.configure(t, "internal", "diagnostic")
+	cfg := strings.Replace(string(taskBytes(t, x.config)), "[KL_TASK_TEST_LOG]", "[KL_TASK_TEST_LOG, KL_API_KEY]", 1)
+	write(t, x.config, []byte(cfg))
+	x.invoke(t, 0, "make")
+	diag := x.invoke(t, 1, "run")
+	x.calls(t, "diagnostic")
+	s := x.summary(t)
+	id := s.Orders[0].ID
+	failure := s.States[id].Failure
+	if s.States[id].Phase != "failed" || !strings.Contains(failure, "exit code 2") ||
+		!strings.Contains(failure, "stderr: 거부 [가림:secret] [가림:custom] [가림:custom] [가림:email]") {
+		t.Fatal("missing exit code or masked first line")
+	}
+	if !strings.Contains(string(taskBytes(t, filepath.Join(x.work, "report.md"))), failure) {
+		t.Fatal("Markdown and JSON diagnostics differ")
+	}
+	secrets := []string{key, "sk-syntheticABC", "사번-123456", "user@example.test", "SECOND_LINE"}
+	x.noSecret(t, secrets...)
+	auto := string(taskBytes(t, filepath.Join(x.work, "summary.json")))
+	code, out, errOut := kl("summary", "--task", x.work)
+	if code != 0 || strings.TrimSpace(out) != auto || !strings.Contains(auto, `"cli_crash": 1`) {
+		t.Fatal("expected one CLI crash in both summaries")
+	}
+	for _, text := range append(secrets, "거부", "exit code", "stderr", "[가림:") {
+		if strings.Contains(out+errOut+diag, text) {
+			t.Fatal("private diagnostic escaped to summary or console")
+		}
+	}
+	// A reviewed manual answer must still recover the sample after CLI failure.
+	write(t, filepath.Join(x.work, id, "result-1.txt"), []byte(pumpAnswer))
+	x.invoke(t, 0, "check")
+	x.comparePumpSample(t)
+}
+
+func TestCLIRedactor(t *testing.T) {
+	redact := cliRedactor([]string{"xABC"}, []string{"HOME=/home/test", "PATH=/usr/bin", "VALUE=ABCD", "SHORT=xyz"})
+	if got := redact("/home/test /usr/bin xABCD xyz"); got != "/home/test /usr/bin [가림:custom] xyz" {
+		t.Fatal("path exemptions, length threshold or overlapping masks")
+	}
+	if got := cliRedactor([]string{"["}, nil)("hidden"); !strings.HasPrefix(got, "[가림:") {
+		t.Fatal("invalid mask must fail closed")
+	}
+	if got := cliRedactor(nil, []string{"KL_API_KEY=firstPart\r\nsecondPart"})("denied firstPart"); got != "denied [가림:custom]" {
+		t.Fatal("multiline credential exposed")
+	}
+}
+
+func TestTaskTruncatedStderr(t *testing.T) {
+	x := taskSample(t, 1)
+	x.configure(t, "internal", "long-stderr")
+	t.Setenv("KL_API_KEY", "prefix-private")
+	cfg := strings.Replace(string(taskBytes(t, x.config)), "[KL_TASK_TEST_LOG]", "[KL_TASK_TEST_LOG, KL_API_KEY]", 1)
+	write(t, x.config, []byte(cfg))
+	x.invoke(t, 0, "make")
+	x.invoke(t, 1, "run")
+	s := x.summary(t)
+	failure := s.States[s.Orders[0].ID].Failure
+	if !strings.Contains(failure, "exit code 2") || !strings.Contains(failure, "[가림:stderr 상한 초과]") {
+		t.Fatal("truncated stderr must be withheld")
+	}
+	x.noSecret(t, "prefix")
+}
+
+func TestTaskMissingCLI(t *testing.T) {
+	x := taskSample(t, 1)
+	x.configure(t, "internal", "A")
+	cfg, issues := validate.LoadConfig(x.config)
+	if len(issues) != 0 {
+		t.Fatal(issues)
+	}
+	t.Setenv("KL_API_KEY", "syntheticMissing")
+	cfg.Task.Env = []string{"KL_API_KEY"}
+	cfg.Task.Command = []string{filepath.Join(x.root, "syntheticMissing")}
+	_, err := (commandRunner{cfg}).Run(t.Context(), nil)
+	if err == nil || !strings.Contains(err.Error(), "CLI crash") || !strings.Contains(err.Error(), "[가림:") ||
+		strings.Contains(err.Error(), "syntheticMissing") || strings.Contains(err.Error(), "exit code") {
+		t.Fatal("missing executable must have a masked error and no invented exit code")
 	}
 }
 

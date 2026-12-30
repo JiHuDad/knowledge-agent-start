@@ -45,7 +45,7 @@ func TestTaskTreeHelper(t *testing.T) {
 }
 
 func TestTaskSignalsKillTree(t *testing.T) {
-	for _, sig := range []syscall.Signal{syscall.SIGTERM, syscall.SIGINT} {
+	for _, sig := range []syscall.Signal{syscall.SIGTERM, syscall.SIGINT, syscall.SIGHUP} {
 		t.Run(sig.String(), func(t *testing.T) {
 			x := taskSample(t, 1)
 			x.configure(t, "internal", "tree")
@@ -81,6 +81,25 @@ func TestTaskSignalsKillTree(t *testing.T) {
 					}
 				})
 			}
+			// Unix locks both directories directly, without creating a lock file.
+			checkLocks := func(held bool) {
+				t.Helper()
+				for _, dir := range []string{x.work, filepath.Join(x.root, "knowledge")} {
+					f, err := os.Open(dir)
+					if err != nil {
+						t.Fatal(err)
+					}
+					err = syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+					f.Close()
+					if held && !errors.Is(err, syscall.EWOULDBLOCK) || !held && err != nil {
+						t.Fatalf("%s lock held=%t: %v", dir, held, err)
+					}
+					if files, err := filepath.Glob(filepath.Join(dir, "*.lock")); err != nil || len(files) != 0 {
+						t.Fatalf("unexpected lock files: %v (%v)", files, err)
+					}
+				}
+			}
+			checkLocks(true)
 			if err := cmd.Process.Signal(sig); err != nil {
 				t.Fatal(err)
 			}
@@ -98,7 +117,8 @@ func TestTaskSignalsKillTree(t *testing.T) {
 			if _, err := os.Stat(tree.Dir); !os.IsNotExist(err) || !strings.HasPrefix(filepath.Base(tree.Dir), "kl-task-") {
 				t.Fatalf("temporary directory %s: %v", tree.Dir, err)
 			}
-			t.Logf("exit 3, CLI %d and child %d gone, temporary directory removed", tree.CLI, tree.Child)
+			checkLocks(false)
+			t.Logf("exit 3, CLI %d and child %d gone, locks released, temporary directory removed", tree.CLI, tree.Child)
 		})
 	}
 }

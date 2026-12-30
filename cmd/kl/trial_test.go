@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -18,7 +19,8 @@ func TestOpenCodeLocalExample(t *testing.T) {
 	const file = "../../config/kl.opencode-local.yaml"
 	cfg, issues := validate.LoadConfig(file)
 	if len(issues) != 0 || cfg == nil || cfg.Task.Scope != "internal" || cfg.Task.InputKB <= 0 || cfg.Task.Seconds <= 0 ||
-		!reflect.DeepEqual(cfg.Task.Command, []string{"opencode", "run", "--standalone", "--model", "local/<LOCAL_MODEL_NAME>", "--format", "default"}) {
+		!slices.Contains(cfg.Task.Env, "KL_API_KEY") ||
+		!slices.Equal(cfg.Task.Command, []string{"opencode", "run", "--model", "local/<LOCAL_MODEL_NAME>", "--format", "default"}) {
 		t.Fatalf("config %v: %v", cfg, issues)
 	}
 	if code, out, diag := kl("validate", "--config", file, "--items", "../../samples/a/expected/items"); code != 0 {
@@ -42,6 +44,7 @@ func TestOpenCodeLocalExample(t *testing.T) {
 	const modelName = "<LOCAL_MODEL_NAME>"
 	if !reflect.DeepEqual(c.Enabled, []string{"local"}) || c.Model != "local/"+modelName || p.NPM != "@ai-sdk/openai-compatible" ||
 		p.Models[modelName].Name != modelName || p.Options["baseURL"] != "http://<LOCAL_LLM_HOST>:<PORT>/v1" ||
+		p.Options["apiKey"] != "{env:KL_API_KEY}" ||
 		!reflect.DeepEqual(c.Permission, map[string]string{"*": "deny"}) || !reflect.DeepEqual(c.Tools, map[string]bool{"*": false}) {
 		t.Fatal("expected only local provider and blanket tool denial")
 	}

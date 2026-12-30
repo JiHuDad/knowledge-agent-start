@@ -15,7 +15,8 @@ src="$tmp/src"
 out="$tmp/dist"
 mkdir -p "$src" "$out/licenses" "$out/docs"
 git ls-files -z -- go.mod go.sum cmd internal vendor samples/a templates/default docs/licenses.md > "$tmp/files"
-git ls-files --others --exclude-standard -z -- cmd/kl/summary.go cmd/kl/trial_test.go internal/task/statistics.go >> "$tmp/files"
+git ls-files --others --exclude-standard -z -- cmd/kl/summary.go cmd/kl/trial_test.go internal/task/statistics.go \
+    cmd/kl/signal_unix.go cmd/kl/signal_windows.go >> "$tmp/files"
 printf '%s\0' config/kl.opencode-local.yaml config/opencode.local.json docs/onsite.md >> "$tmp/files"
 tar -cf - --null -T "$tmp/files" | tar -xf - -C "$src"
 tar -czf "$out/src.tar.gz" -C "$src" go.mod go.sum cmd internal vendor samples templates config docs

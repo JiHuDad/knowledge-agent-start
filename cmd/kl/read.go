@@ -15,7 +15,6 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"time"
 
 	"golang.org/x/text/unicode/norm"
@@ -114,7 +113,7 @@ func runRead(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 
 	// 작업자는 별도 프로세스 그룹이라 터미널 신호를 받지 않는다. 여기서 받아 함께 끝낸다.
-	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(ctx, terminationSignals...)
 	defer stop()
 
 	// 원본을 읽거나 쓰기 전에 출력 위치부터 확인한다.

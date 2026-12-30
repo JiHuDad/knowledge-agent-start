@@ -24,8 +24,10 @@ limits:
 task:
   scope: internal
   secret_mode: omit
-  command: ["opencode", "run", "--standalone", "--model", "local/<LOCAL_MODEL_NAME>", "--format", "default"]
-  env: [HOME, PATH, OPENCODE_CONFIG, OPENCODE_DISABLE_MODELS_FETCH, OPENCODE_DISABLE_AUTOUPDATE, OPENCODE_DISABLE_DEFAULT_PLUGINS]
+  # OpenCode 1.19.6은 --standalone을 지원하지 않아 즉시 실패하므로 기본 명령에서 뺐다.
+  # 지원 버전(v2.6.3에서 확인)에서 격리 서버로 실행할 때만 run 뒤에 --standalone을 추가한다.
+  command: ["opencode", "run", "--model", "local/<LOCAL_MODEL_NAME>", "--format", "default"]
+  env: [HOME, PATH, KL_API_KEY, OPENCODE_CONFIG, OPENCODE_DISABLE_MODELS_FETCH, OPENCODE_DISABLE_AUTOUPDATE, OPENCODE_DISABLE_DEFAULT_PLUGINS]
   seconds: 600      # CLI 호출당 시간 상한(초). 느린 모델이면 늘린다.
   retries: 2
   input_kb: 200     # 지시서당 입력 상한(KiB). 모델 문맥에 맞춰 줄이고 make를 다시 실행한다.

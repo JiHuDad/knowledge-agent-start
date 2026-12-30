@@ -5,7 +5,8 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "Local",
       "options": {
-        "baseURL": "http://<LOCAL_LLM_HOST>:<PORT>/v1"
+        "baseURL": "http://<LOCAL_LLM_HOST>:<PORT>/v1",
+        "apiKey": "{env:KL_API_KEY}"
       },
       "models": {
         "<LOCAL_MODEL_NAME>": { "name": "<LOCAL_MODEL_NAME>" }

@@ -138,7 +138,9 @@ func (s Summary) Statistics() Statistics {
 		stats.Withdrawn += len(st.Withdrawn)
 		stats.CLIMS += st.DurationMS
 		if st.Failure != "" || st.Phase == "failed" {
-			switch st.Failure {
+			// Details after the reason are private, never use them as map keys.
+			reason, _, _ := strings.Cut(st.Failure, ":")
+			switch reason {
 			case "CLI timeout", "cli_timeout", "context deadline exceeded":
 				fail["cli_timeout"]++
 			case "CLI limit", "limit":
