@@ -8,6 +8,11 @@
   "status": "partial",
   "blocks": [
     {
+      "loc": "L1-L1",
+      "kind": "code_other",
+      "text": "#ifndef SAMPLE_COMPLEX_MACROS_H"
+    },
+    {
       "loc": "L2-L2",
       "kind": "code_macro",
       "text": "#define SAMPLE_COMPLEX_MACROS_H",
@@ -30,23 +35,43 @@
       "headings": [
         "END_PUMP_BLOCK"
       ]
+    },
+    {
+      "loc": "L7-L7",
+      "kind": "code_other",
+      "text": "#if defined(SAMPLE_USE_ALT_BRANCH)"
+    },
+    {
+      "loc": "L10-L10",
+      "kind": "code_other",
+      "text": "#else"
+    },
+    {
+      "loc": "L13-L13",
+      "kind": "code_other",
+      "text": "#endif"
+    },
+    {
+      "loc": "L16-L16",
+      "kind": "code_other",
+      "text": "#endif  // SAMPLE_COMPLEX_MACROS_H"
     }
   ],
   "gaps": [
     {
-      "loc": "L1-L1",
+      "loc": "L8-L9",
       "reason": "macro",
-      "detail": "전처리기 분기 지시문(#ifndef)"
+      "detail": "매크로로 감싼 블록은 전개 없이 심볼을 나눌 수 없음"
     },
     {
-      "loc": "L7-L14",
+      "loc": "L11-L12",
       "reason": "macro",
-      "detail": "전처리기 분기(#if/#else)와 매크로로 감싼 블록은 전개 없이 심볼을 나눌 수 없음"
+      "detail": "매크로로 감싼 블록은 전개 없이 심볼을 나눌 수 없음"
     },
     {
-      "loc": "L16-L16",
+      "loc": "L14-L14",
       "reason": "macro",
-      "detail": "전처리기 분기 지시문(#endif)"
+      "detail": "매크로로 감싼 블록은 전개 없이 심볼을 나눌 수 없음"
     }
   ],
   "ignored": {

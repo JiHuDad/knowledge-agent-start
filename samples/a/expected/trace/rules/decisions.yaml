@@ -1,0 +1,151 @@
+# 견본 A 사람 확인(trace-decisions.yaml) 기대 동작 명세 (T197 개정)
+# 근거: plan/design/2-trace.md 3절([언급과 관계], R7), 5절(trace-decisions.yaml 양식, waived 및 recheck 규칙)
+# 범위: 규칙 기반 후보(origin: rule:R1, rule:R7) 대상 (origin: ai 제외)
+
+scenarios:
+  - name: accept_link_promotes_to_fact_and_resolves_mismatch
+    description: "사람이 hypothesis 연결 후보(LNK-)를 accept하면 basis가 fact로 승격(verification_status: unverified_candidate 유지)되고, 양 끝의 missing_implementation / unsupported_code가 해소된다."
+    candidate:
+      id: "LNK-rule-r1-implements-001"
+      type: implements
+      from:
+        symbol: "code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar)"
+      to:
+        item: "REQ-PUMP-007"
+      origin: "rule:R1"
+      basis: hypothesis
+      verification_status: unverified_candidate
+    decision_entry:
+      id: "LNK-rule-r1-implements-001"
+      decision: accept
+      by: "reviewer-sample"
+      date: "2026-12-30"
+      candidate_sha256: "<후보 정규화 직렬화의 SHA-256 일치값>"
+    expected_before:
+      link_basis: hypothesis
+      missing_implementation_includes: ["REQ-PUMP-007"]
+      missing_implementation_coverage: candidate
+      unsupported_code_includes: ["code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar)"]
+      unsupported_code_coverage: candidate
+    expected_after:
+      decision_status: applied
+      link_basis: fact
+      link_verification_status: unverified_candidate
+      missing_implementation_excludes: ["REQ-PUMP-007"]
+      unsupported_code_excludes: ["code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar)"]
+      recheck_reported: false
+
+  - name: reject_link_hides_candidate_and_keeps_mismatch
+    description: "사람이 hypothesis 연결 후보(LNK-)를 reject하면 다음 실행에서 후보가 비노출되며, 관련 missing_verification은 해소되지 않고 coverage: none으로 유지된다."
+    candidate:
+      id: "LNK-rule-r1-verifies-001"
+      type: verifies
+      from:
+        symbol: "code:pump_controller_test.cpp#sample::pump::testOverpressureStopsPump()"
+      to:
+        item: "REQ-PUMP-007"
+      origin: "rule:R1"
+      basis: hypothesis
+      verification_status: unverified_candidate
+    decision_entry:
+      id: "LNK-rule-r1-verifies-001"
+      decision: reject
+      by: "reviewer-sample"
+      date: "2026-12-30"
+      candidate_sha256: "<후보 정규화 직렬화의 SHA-256 일치값>"
+      reason: "임시 테스트 함수로 REQ-PUMP-007의 정식 검증 연결이 아님"
+    expected_before:
+      candidate_visible: true
+      missing_verification_includes: ["REQ-PUMP-007"]
+      missing_verification_coverage: candidate
+    expected_after:
+      decision_status: applied
+      candidate_visible: false
+      missing_verification_includes: ["REQ-PUMP-007"]
+      missing_verification_coverage: none
+      recheck_reported: false
+
+  - name: reject_mismatch_moves_to_waived
+    description: "사람이 missing_* 또는 unsupported_* 불일치(MIS-)를 reject하면 삭제하지 않고 '예외로 확인됨'(waived) 목록에 reason과 함께 남기며 미해결 수에서 뺀다."
+    candidate:
+      id: "MIS-rule-r7-missing-impl-valve-001"
+      type: missing_implementation
+      ends:
+        - item: "REQ-VALVE-001"
+      origin: "rule:R7"
+      basis: hypothesis
+      coverage: none
+      verification_status: unverified_candidate
+    decision_entry:
+      id: "MIS-rule-r7-missing-impl-valve-001"
+      decision: reject
+      by: "reviewer-sample"
+      date: "2026-12-30"
+      candidate_sha256: "<불일치 정규화 직렬화의 SHA-256 일치값>"
+      reason: "밸브 제어 모듈은 차기 릴리스 범위로 현 시점 구현 누락 예외 승인"
+    expected_before:
+      unresolved_mismatches_includes: ["MIS-rule-r7-missing-impl-valve-001"]
+      waived_excludes: ["MIS-rule-r7-missing-impl-valve-001"]
+    expected_after:
+      decision_status: applied
+      deleted: false
+      unresolved_mismatches_excludes: ["MIS-rule-r7-missing-impl-valve-001"]
+      waived_includes:
+        - id: "MIS-rule-r7-missing-impl-valve-001"
+          reason: "밸브 제어 모듈은 차기 릴리스 범위로 현 시점 구현 누락 예외 승인"
+      recheck_reported: false
+
+  - name: waived_mismatch_source_change_triggers_recheck
+    description: "예외로 확인됨(waived) 상태인 MIS-의 관련 원본 문서 해시/본문 또는 coverage가 바뀌어 candidate_sha256이 달라지면 결정을 적용하지 않고 recheck로 보고하며 다시 미해결로 돌린다."
+    candidate:
+      id: "MIS-rule-r7-missing-impl-valve-001"
+      type: missing_implementation
+      ends:
+        - item: "REQ-VALVE-001"
+      origin: "rule:R7"
+      basis: hypothesis
+      coverage: none
+      verification_status: unverified_candidate
+      note: "관련 원본 문서 해시/본문 변경으로 현재 candidate_sha256이 기존 결정과 불일치"
+    decision_entry:
+      id: "MIS-rule-r7-missing-impl-valve-001"
+      decision: reject
+      by: "reviewer-sample"
+      date: "2026-12-30"
+      candidate_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+      reason: "밸브 제어 모듈은 차기 릴리스 범위로 현 시점 구현 누락 예외 승인"
+    expected_after:
+      decision_status: recheck
+      decision_applied: false
+      waived_excludes: ["MIS-rule-r7-missing-impl-valve-001"]
+      unresolved_mismatches_includes: ["MIS-rule-r7-missing-impl-valve-001"]
+      recheck_reported: true
+
+  - name: accepted_link_hash_mismatch_triggers_recheck
+    description: "accept된 LNK- 후보의 관련 원본/내용이 바뀌어 candidate_sha256이 불일치하면 결정을 적용하지 않고 recheck로 보고하며 hypothesis 및 미해결(coverage: candidate)로 되돌린다."
+    candidate:
+      id: "LNK-rule-r1-implements-001"
+      type: implements
+      from:
+        symbol: "code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar)"
+      to:
+        item: "REQ-PUMP-007"
+      origin: "rule:R1"
+      basis: hypothesis
+      verification_status: unverified_candidate
+      note: "코드 심볼 본문 또는 요구사항 원문 해시 변경으로 candidate_sha256 불일치"
+    decision_entry:
+      id: "LNK-rule-r1-implements-001"
+      decision: accept
+      by: "reviewer-sample"
+      date: "2026-12-30"
+      candidate_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    expected_after:
+      decision_status: recheck
+      decision_applied: false
+      link_basis: hypothesis
+      missing_implementation_includes: ["REQ-PUMP-007"]
+      missing_implementation_coverage: candidate
+      unsupported_code_includes: ["code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar)"]
+      unsupported_code_coverage: candidate
+      recheck_reported: true

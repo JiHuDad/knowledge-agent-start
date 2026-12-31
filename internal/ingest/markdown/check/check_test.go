@@ -54,6 +54,8 @@ func TestVerifyRejectsTampering(t *testing.T) {
 	for name, change := range map[string]func(*model.Document){
 		"블록 삭제":       func(d *model.Document) { d.Blocks = d.Blocks[1:] },
 		"블록 추가":       func(d *model.Document) { d.Blocks = append(d.Blocks, d.Blocks[0]) },
+		"표 식별자 변조":    func(d *model.Document) { d.Blocks[10].Table = "L18" },
+		"머리글 변조":      func(d *model.Document) { d.Blocks[10].Header = "row" },
 		"표 칸 공백 삭제":   func(d *model.Document) { d.Blocks[10].Text = "10bar" },
 		"순서 변경":       func(d *model.Document) { d.Blocks[1], d.Blocks[2] = d.Blocks[2], d.Blocks[1] },
 		"글자 변조":       func(d *model.Document) { d.Blocks[1].Text = "변조됨" },

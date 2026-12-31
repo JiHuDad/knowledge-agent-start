@@ -11,6 +11,8 @@ type SourceRef struct {
 
 // Block은 위치가 붙은 글 1덩어리다.
 type Block struct {
+	Header     string   `json:"header,omitempty"`
+	Table      string   `json:"table,omitempty"`
 	Loc        string   `json:"loc"`
 	Kind       string   `json:"kind"`
 	Text       string   `json:"text"`
@@ -34,6 +36,7 @@ type SourceValue struct {
 
 // Gap은 읽지 못한 것이다. 문서 전체 문제면 Loc = "document".
 type Gap struct {
+	After  string `json:"after,omitempty"`
 	Loc    string `json:"loc"`
 	Reason string `json:"reason"`
 	Detail string `json:"detail"`
@@ -62,8 +65,17 @@ type Trace struct {
 	Units      []Unit `json:"units,omitempty"`
 }
 
+// Cell preserves the geometry of a cell without a text block.
+type Cell struct {
+	Loc     string `json:"loc"`
+	RowSpan int    `json:"row_span,omitempty"`
+	ColSpan int    `json:"col_span,omitempty"`
+	Header  string `json:"header,omitempty"`
+}
+
 // Document는 원본 1개의 읽기 결과다.
 type Document struct {
+	Cells        []Cell         `json:"cells,omitempty"`
 	Ref          SourceRef      `json:"ref"`
 	Title        string         `json:"title,omitempty"`
 	PageID       string         `json:"page_id,omitempty"`

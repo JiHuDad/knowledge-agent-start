@@ -642,6 +642,9 @@ func (w *walker) image(s *scope, n *node) {
 		detail += ": " + strings.Join(text, " ")
 	}
 	w.gap(w.here(s), "image", detail, deep(n)...)
+	if !s.cell && !s.open {
+		w.doc.Gaps[len(w.doc.Gaps)-1].After = fmt.Sprintf("%s/p[%d]", s.loc, s.p)
+	}
 	for _, k := range n.Kids {
 		switch {
 		case k.Name == "", k.Name == "ri:attachment", k.Name == "ri:url": // 원본 참조는 아래에서 본다.
@@ -997,6 +1000,14 @@ func (w *walker) table(s *scope, n *node) {
 		w.doc.Ignored["table"]++
 	}
 
+	// Later data cells can change the direction of an unscoped th.
+	type headingCell struct {
+		row, col, height, width, index int
+		empty                          bool
+		scope                          string
+	}
+	var headers []headingCell
+	dataRows, dataCols := map[int]bool{}, map[int]bool{}
 	used := map[[2]int]bool{}
 	for r, tr := range rows {
 		tr.Loc = fmt.Sprintf("%s/r[%d]", loc, r+1)
@@ -1033,8 +1044,54 @@ func (w *walker) table(s *scope, n *node) {
 			cell.Loc = fmt.Sprintf("%s/r[%d]/c[%d]", loc, r+1, col)
 			cell.Use("rowspan")
 			cell.Use("colspan")
+			at := cell.Loc
+			if cell.Name == "th" {
+				cell.Use("scope")
+			}
+			index := len(w.doc.Blocks)
 			w.cell(cell, cell.Loc, rs, cs)
+			if cell.Name == "td" {
+				for i := range rs {
+					dataRows[r+i] = true
+				}
+				for j := range cs {
+					dataCols[col+j] = true
+				}
+			} else {
+				empty := index == len(w.doc.Blocks) || w.doc.Blocks[index].Loc != at
+				if empty {
+					index = len(w.doc.Cells) - 1
+				}
+				headers = append(headers, headingCell{r, col, rs, cs, index, empty, cell.Attrs["scope"]})
+			}
 			col += cs
+		}
+	}
+	for _, h := range headers {
+		direction := "unknown"
+		switch strings.ToLower(strings.TrimSpace(h.scope)) {
+		case "col", "colgroup":
+			direction = "col"
+		case "row", "rowgroup":
+			direction = "row"
+		case "":
+			hasRow, hasCol := false, false
+			for i := range h.height {
+				hasRow = hasRow || dataRows[h.row+i]
+			}
+			for j := range h.width {
+				hasCol = hasCol || dataCols[h.col+j]
+			}
+			if !hasRow {
+				direction = "col"
+			} else if !hasCol {
+				direction = "row"
+			}
+		}
+		if h.empty {
+			w.doc.Cells[h.index].Header = direction
+		} else {
+			w.doc.Blocks[h.index].Header = direction
 		}
 	}
 }
@@ -1069,6 +1126,7 @@ func (w *walker) cell(n *node, loc string, rs, cs int) {
 		b.ParagraphDepths = s.depths
 	}
 	if b.Text == "" {
+		w.doc.Cells = append(w.doc.Cells, model.Cell{Loc: loc, RowSpan: rs, ColSpan: cs})
 		if !s.blocksOrGapsSeen && len(w.doc.Gaps) == gaps {
 			w.doc.Ignored[n.Name]++
 		}

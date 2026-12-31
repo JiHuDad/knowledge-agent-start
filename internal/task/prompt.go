@@ -118,6 +118,8 @@ func (r redactor) list(values []string) []string {
 func (r redactor) block(b model.Block, secret bool) model.Block {
 	b.Loc = r.text(b.Loc)
 	b.Kind = r.text(b.Kind)
+	b.Table = r.text(b.Table)
+	b.Header = r.text(b.Header)
 	if secret {
 		b.Text = "[가림:secret]"
 		r.counts["secret"]++

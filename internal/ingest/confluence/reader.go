@@ -73,6 +73,7 @@ func (r Reader) convert(ctx context.Context, ref model.SourceRef, path string) (
 	stop := func(status, reason string, err error) (model.Document, []byte, error) {
 		doc.Status = status
 		doc.Ref = ref
+		doc.Cells = nil
 		doc.Blocks = []model.Block{}
 		doc.Gaps = []model.Gap{{Loc: "document", Reason: reason, Detail: err.Error()}}
 		doc.Ignored = map[string]int{}

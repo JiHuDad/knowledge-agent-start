@@ -29,21 +29,27 @@ set -eu
 [ "$3" = --fields=+neKSZ ]
 [ -z "${KL_TEST_SECRET-}" ]
 case "$#" in
-  4) input="$4" ;;
-  6) [ "$4" = -I ] && [ "$5" = Q_DECLARE,_M2 ] || exit 1
-     input="$6" ;;
+  5) input="$5" ;;
+  7) [ "$5" = -I ] && [ "$6" = Q_DECLARE,_M2 ] || exit 1
+     input="$7" ;;
   *) exit 1 ;;
 esac
 case "$input" in
+  */src.c|*/src.C) [ "$4" = --language-force=C ] ;;
+  *) [ "$4" = --language-force=C++ ] ;;
+esac
+case "$input" in
   */src.cc)
-    [ "$#" = 6 ] ;;
+    [ "$#" = 7 ] ;;
   */src.CPP)
-    [ "$#" = 4 ]
-    [ "$(/bin/cat "$4")" = '// 한글
+    [ "$#" = 5 ]
+    [ "$(/bin/cat "$input")" = '// 한글
 int f() {}' ] ;;
   */src.cpp)
-    [ "$(/bin/cat "$4")" = '// fallback
+    [ "$(/bin/cat "$input")" = '// fallback
 int f() {}' ] ;;
+  */src.c|*/src.C|*/src.CC|*/src.HPP|*/src.h|*/src.hh|*/src.cxx)
+    [ "$#" = 5 ] ;;
   *) exit 1 ;;
 esac
 echo '{"_type":"tag","name":"f","line":2,"kind":"function","signature":"()","end":2}'
@@ -55,6 +61,17 @@ echo '{"_type":"tag","name":"f","line":2,"kind":"function","signature":"()","end
 	if doc.Status != "ok" || len(doc.Blocks) != 1 || doc.Blocks[0].Text != "// 한글\nint f() {}" {
 		t.Fatal(doc)
 	}
+	for _, ext := range []string{".c", ".C", ".CC", ".HPP", ".h", ".hh", ".cxx"} {
+		t.Run(ext, func(t *testing.T) {
+			const src = "// sample\nint f() {}"
+			d := readWithExtension(t, Reader{}, src, ext)
+			checkCoverage(t, d, src)
+			if d.Status != "ok" || len(d.Gaps) != 0 || len(d.Blocks) != 1 ||
+				d.Blocks[0].Kind != "code_function" || !slices.Equal(d.Blocks[0].Headings, []string{"f()"}) {
+				t.Fatal(d)
+			}
+		})
+	}
 	if spans, err := (CtagsSplitter{}).Split(t.Context(), []string{"// fallback", "int f() {}"}); err != nil || len(spans) != 1 {
 		t.Fatal(spans, err)
 	}
@@ -64,6 +81,21 @@ echo '{"_type":"tag","name":"f","line":2,"kind":"function","signature":"()","end
 	}
 	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 || entries[0].Name() != "ctags" {
 		t.Fatalf("temporary files left: %v %v", entries, err)
+	}
+}
+
+func TestCtagsJSONVersions(t *testing.T) {
+	// JSON 0.0 and 1.0 differ in how pseudo-tags describe a language and kind.
+	for _, pseudo := range []string{
+		`{"_type":"ptag","name":"TAG_ROLE_DESCRIPTION","parserName":"C++!function"}`,
+		`{"_type":"ptag","name":"TAG_ROLE_DESCRIPTION","parserName":"C++","kindName":"function"}`,
+	} {
+		const record = `{"_type":"tag","name":"f","path":"src.CC","line":2,"kind":"function","scope":"A","scopeKind":"class","signature":"()","end":3}`
+		tags, err := readTags(strings.NewReader(pseudo+"\n"+record), 3)
+		want := tag{Type: "tag", Name: "f", Line: 2, End: 3, Kind: "function", Scope: "A", Signature: "()"}
+		if err != nil || len(tags) != 1 || tags[0] != want {
+			t.Fatalf("%s: %+v %v", pseudo, tags, err)
+		}
 	}
 }
 
@@ -119,13 +151,18 @@ func TestSparseIndex(t *testing.T) {
 	const src = "void prototype();\nvoid next();\n// comment\n#if CHECK\nvoid branch();\n#else\n#endif\n\nvoid last();"
 	doc := read(t, Reader{}, src)
 	checkCoverage(t, doc, src, 8)
-	if doc.Status != "partial" || len(doc.Blocks) != 1 || doc.Blocks[0].Kind != "code_comment" ||
+	if doc.Status != "partial" || len(doc.Blocks) != 4 || doc.Blocks[0].Kind != "code_comment" ||
 		doc.Blocks[0].Loc != "L3-L3" || len(doc.Gaps) != 3 {
 		t.Fatal(doc)
 	}
-	for i, loc := range []string{"L1-L2", "L4-L7", "L9-L9"} {
+	for i, loc := range []string{"L4-L4", "L6-L6", "L7-L7"} {
+		if b := doc.Blocks[i+1]; b.Loc != loc || b.Kind != "code_other" || len(b.Headings) != 0 {
+			t.Error(b)
+		}
+	}
+	for i, loc := range []string{"L1-L2", "L5-L5", "L9-L9"} {
 		g := doc.Gaps[i]
-		if g.Loc != loc || g.Reason != []string{"unknown_element", "macro", "unknown_element"}[i] {
+		if g.Loc != loc || g.Reason != "unknown_element" {
 			t.Error(g)
 		}
 	}
@@ -294,5 +331,83 @@ hidden() { return 1; }
 		doc.Blocks[1].Loc != "L5-L7" || !slices.Equal(doc.Blocks[1].Headings, []string{"Outer", "(anonymous)", "hidden()"}) ||
 		doc.Blocks[2].Loc != "L8-L9" {
 		t.Fatal(doc)
+	}
+}
+
+func TestGuardedPrototypeTail(t *testing.T) {
+	for _, tc := range []struct {
+		decl  string
+		valid bool
+	}{
+		{"int f(); BEGIN_PUMP_BLOCK(x)", false},
+		{"int f(); @@@ $$$ garbage", false},
+		{"int f(); /* ok */ more();", false},
+		{"int f(); /* ok */ \"token\"", false},
+		{"int f(); int value;", false},
+		{"int f(); void g() {\n}", false},
+		{"int f(); /* ok */ // ;", true},
+		{"int f(int n = 1'000);", true},
+		{"int f(const char *s = \";\"); // ok", true},
+		{"int f(\n int n\n); /* ok */", true},
+		{"int f(\n int n\n); /* ok */ garbage", false},
+	} {
+		src := "#ifndef H\n#define H\n" + tc.decl + "\n#endif"
+		doc := readWithExtension(t, Reader{}, src, ".h")
+		checkCoverage(t, doc, src)
+		if tc.valid {
+			if doc.Status != "ok" || len(doc.Blocks) != 4 || doc.Blocks[2].Text != tc.decl {
+				t.Errorf("%q: %+v", tc.decl, doc)
+			}
+		} else if doc.Status != "partial" || len(doc.Gaps) != 1 || doc.Gaps[0].Loc != loc(3, 3+strings.Count(tc.decl, "\n")) {
+			t.Errorf("%q: %+v", tc.decl, doc)
+		}
+	}
+}
+
+func TestPrototypeSourceExtent(t *testing.T) {
+	for _, end := range []int{0, 3} {
+		for _, tail := range []string{" /* ; */", " /* ; */ extra;"} {
+			lines := []string{"int f(", " int n = 1", ");" + tail}
+			s := prototypeSpan(lines, tag{Line: 1, End: end, Name: "f", Signature: "(int n = 1)"})
+			if s.Start != 1 || s.End != 3 || (s.Kind == "code_other") != (tail == " /* ; */") {
+				t.Errorf("end=%d tail=%q: %+v", end, tail, s)
+			}
+		}
+	}
+	s := prototypeSpan([]string{"int f()", "int y;"}, tag{Line: 1, Name: "f", Signature: "()"})
+	if s.Reason == "" || s.End != 1 {
+		t.Fatal(s)
+	}
+}
+
+func TestPrototypeEndVersions(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX script fixture")
+	}
+	dir := t.TempDir()
+	t.Setenv("PATH", dir)
+	for _, end := range []string{"", `,"end":0`, `,"end":3`} {
+		script := `#!/bin/sh
+set -eu
+[ "$#" = 6 ]
+[ "$1 $2 $3 $4 $5" = "--options=NONE --output-format=json --fields=+neKSZ --language-force=C++ --kinds-C++=+p" ]
+echo '{"_type":"tag","name":"H","line":2,"kind":"macro","end":2}'
+echo '{"_type":"tag","name":"f","line":3,"kind":"prototype","typeref":"typename:int","signature":"()"` + end + `}'
+`
+		if err := os.WriteFile(filepath.Join(dir, "ctags"), []byte(script), 0700); err != nil {
+			t.Fatal(err)
+		}
+		for _, tail := range []string{" // ok", " BEGIN_PUMP_BLOCK(x)", " @@@ $$$ garbage"} {
+			src := "#ifndef H\n#define H\nint f();" + tail + "\n#endif"
+			doc := readWithExtension(t, Reader{}, src, ".h")
+			checkCoverage(t, doc, src)
+			if tail == " // ok" {
+				if doc.Status != "ok" || len(doc.Blocks) != 4 || !slices.Equal(doc.Blocks[2].Headings, []string{"f()"}) {
+					t.Errorf("end %q: %+v", end, doc)
+				}
+			} else if doc.Status != "partial" || len(doc.Gaps) != 1 || doc.Gaps[0].Loc != "L3-L3" {
+				t.Errorf("end %q: %+v", end, doc)
+			}
+		}
 	}
 }

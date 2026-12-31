@@ -1,0 +1,266 @@
+# 견본 A 규칙 기반(R3, R7) 불일치 및 미매칭 경로 기대값 (T197 개정)
+# 근거: plan/design/2-trace.md 3절 ([언급과 관계], R3, R7), 6절
+# 범위: rule:R3 (broken_reference), rule:R7 (require 누락/근거 없음), code_features 미매칭 경로 보고
+# 제외: AI 후보(origin: ai), R4/R5/R6 추론(예: threshold_conflict)
+#
+# [언급과 관계] 기준:
+# - 현행 samples/a/src/에는 fact 연결이 0건이고 hypothesis 후보만 2건(checkPressure(double bar) -> REQ-PUMP-007,
+#   testOverpressureStopsPump() -> REQ-PUMP-007)이다.
+# - 따라서 REQ-PUMP-007의 missing_implementation / missing_verification 및 checkPressure(double bar)의
+#   unsupported_code는 해소되지 않고 coverage: candidate("후보 있음, 확인 필요")로 남는다.
+
+broken_reference:
+  - type: broken_reference
+    origin: "rule:R3"
+    basis: fact
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.cpp#sample::pump::PumpController::flushLog()"
+    missing_id: "REQ-PUMP-999"
+    evidence:
+      - source: code
+        path: pump_controller.cpp
+        sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+        loc: "L28-L31"
+        quote: "// REQ-PUMP-999"
+    reason: "코드 심볼 주석에 적힌 항목 ID REQ-PUMP-999가 항목 집합에 존재하지 않는다."
+
+unsupported_code:
+  # fact implements 연결이 없는 구현 코드 심볼
+  # 대상: code_function, code_type, code_const, code_macro (code_other, code_comment, *_test.* 제외)
+  # 아래 9건은 code_features(PUMP: ["pump*"])에 매칭된 구현 파일(pump_controller.cpp, pump_controller.h)의 심볼이다.
+  # 이 중 checkPressure(double bar)는 hypothesis 후보가 있으므로 coverage: candidate("후보 있음, 확인 필요")로 남는다.
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: none
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.cpp#sample::pump::PumpController::PumpController()"
+    evidence:
+      - source: code
+        path: pump_controller.cpp
+        sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+        loc: "L6-L6"
+        quote: "PumpController::PumpController() : running_(true), last_message_(\"\") {}"
+    reason: "구현 코드 심볼에 fact implements 연결이 없다."
+
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: candidate
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar)"
+    evidence:
+      - source: code
+        path: pump_controller.cpp
+        sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+        loc: "L8-L15"
+        quote: "// REQ-PUMP-007"
+    reason: "구현 코드 심볼에 implements hypothesis 후보(REQ-PUMP-007)는 있으나 fact 연결이 없으므로 후보 있음, 확인 필요(coverage: candidate)로 남는다."
+
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: none
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar, bool emergency)"
+    evidence:
+      - source: code
+        path: pump_controller.cpp
+        sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+        loc: "L17-L22"
+        quote: "void PumpController::checkPressure(double bar, bool emergency) {"
+    reason: "구현 코드 심볼에 fact implements 연결이 없다."
+
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: none
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.cpp#sample::pump::PumpController::stop()"
+    evidence:
+      - source: code
+        path: pump_controller.cpp
+        sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+        loc: "L24-L26"
+        quote: "void PumpController::stop() {"
+    reason: "구현 코드 심볼에 fact implements 연결이 없다."
+
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: none
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.cpp#sample::pump::PumpController::flushLog()"
+    evidence:
+      - source: code
+        path: pump_controller.cpp
+        sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+        loc: "L28-L31"
+        quote: "void PumpController::flushLog() {"
+    reason: "주석의 REQ-PUMP-999는 존재하지 않는 ID이므로 유효한 fact implements 연결이 없다."
+
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: none
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.cpp#sample::pump::PumpController::isRunning() const"
+    evidence:
+      - source: code
+        path: pump_controller.cpp
+        sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+        loc: "L33-L35"
+        quote: "bool PumpController::isRunning() const {"
+    reason: "구현 코드 심볼에 fact implements 연결이 없다."
+
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: none
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.h#SAMPLE_PUMP_CONTROLLER_H"
+    evidence:
+      - source: code
+        path: pump_controller.h
+        sha256: 42868cd4192acdf4d60b2343f7c2c5149cb2b4f72968a97f56da19a00ad98310
+        loc: "L2-L2"
+        quote: "#define SAMPLE_PUMP_CONTROLLER_H"
+    reason: "구현 코드 심볼에 fact implements 연결이 없다."
+
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: none
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.h#sample::pump::kDefaultPressureLimitBar"
+    evidence:
+      - source: code
+        path: pump_controller.h
+        sha256: 42868cd4192acdf4d60b2343f7c2c5149cb2b4f72968a97f56da19a00ad98310
+        loc: "L9-L10"
+        quote: "constexpr double kDefaultPressureLimitBar = 10.0;"
+    reason: "구현 코드 심볼에 fact implements 연결이 없다."
+
+  - type: unsupported_code
+    origin: "rule:R7"
+    basis: hypothesis
+    coverage: none
+    verification_status: unverified_candidate
+    ends:
+      - symbol: "code:pump_controller.h#sample::pump::PumpController"
+    evidence:
+      - source: code
+        path: pump_controller.h
+        sha256: 42868cd4192acdf4d60b2343f7c2c5149cb2b4f72968a97f56da19a00ad98310
+        loc: "L12-L25"
+        quote: "class PumpController {"
+    reason: "구현 코드 심볼에 fact implements 연결이 없다."
+
+missing_implementation:
+  # require: {kind: requirement, link: implements, features: [PUMP, VALVE]}
+  # REQ-PUMP-007은 hypothesis 후보만 있으므로 해소되지 않고 coverage: candidate로 남는다.
+  - {item: REQ-PUMP-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-002, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-003, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-004, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-005, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-006, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-007, origin: "rule:R7", basis: hypothesis, coverage: candidate, verification_status: unverified_candidate}
+  - {item: REQ-VALVE-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-VALVE-002, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+
+missing_design:
+  # require: {kind: requirement, link: satisfies, features: [PUMP, VALVE]}
+  - {item: REQ-PUMP-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-002, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-003, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-004, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-005, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-006, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-007, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-VALVE-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-VALVE-002, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+
+missing_verification:
+  # require: {kind: requirement, link: verifies} (전체 기능 16건)
+  # REQ-PUMP-007은 hypothesis 후보만 있으므로 해소되지 않고 coverage: candidate로 남는다.
+  - {item: REQ-COMMON-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-COMMON-002, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-COMMON-003, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-COMMON-004, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-COMMON-005, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-COMMON-006, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-COMMON-007, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-002, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-003, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-004, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-005, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-006, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-PUMP-007, origin: "rule:R7", basis: hypothesis, coverage: candidate, verification_status: unverified_candidate}
+  - {item: REQ-VALVE-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: REQ-VALVE-002, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+
+unsupported_design:
+  # require: {kind: design, link: satisfies}
+  - {item: DES-PUMP-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+
+unsupported_test:
+  # require: {kind: test, link: verifies}
+  - {item: TST-PUMP-001, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+  - {item: TST-PUMP-002, origin: "rule:R7", basis: hypothesis, coverage: none, verification_status: unverified_candidate}
+
+unmatched_code_features:
+  # code_features: {PUMP: ["pump*"], VALVE: ["valve*"]}에 매칭되지 않는 코드 경로 보고 기대 내역
+  # (2-trace.md 3절: "경로로 기능을 정한다. 안 맞는 심볼은 묻지 않고 보고한다")
+  # 참고: unsupported_code 규칙에 features 필터가 없으므로 전역 적용 시 아래 5개 심볼도 implements 연결이 없는 상태로 집계될 수 있다.
+  - path: complex_macros.h
+    source: code
+    sha256: 9f56fa762d7623d088809a020d2e291ccd37bdfcbe6f1f3726fd1e3af23afdd8
+    read_status: partial
+    reason: "code_features(PUMP: [pump*], VALVE: [valve*])에 매칭되지 않음"
+    symbols:
+      - symbol: "code:complex_macros.h#SAMPLE_COMPLEX_MACROS_H"
+        kind: code_macro
+        loc: "L2-L2"
+        quote: "#define SAMPLE_COMPLEX_MACROS_H"
+      - symbol: "code:complex_macros.h#BEGIN_PUMP_BLOCK"
+        kind: code_macro
+        loc: "L4-L4"
+        quote: "#define BEGIN_PUMP_BLOCK(name) void name() {"
+      - symbol: "code:complex_macros.h#END_PUMP_BLOCK"
+        kind: code_macro
+        loc: "L5-L5"
+        quote: "#define END_PUMP_BLOCK }"
+
+  - path: cp949_sensor.cpp
+    source: code
+    sha256: 181f3b876cd0f76117703451aa277812556c68dade61de6a6d87d89f5affca7c
+    read_status: ok
+    reason: "code_features(PUMP: [pump*], VALVE: [valve*])에 매칭되지 않음 (L1-L1 code_comment는 심볼 제외)"
+    symbols:
+      - symbol: "code:cp949_sensor.cpp#sample::kSensorOffsetBar"
+        kind: code_const
+        loc: "L4-L5"
+        quote: "constexpr double kSensorOffsetBar = 0.25;"
+      - symbol: "code:cp949_sensor.cpp#sample::readPressureBar(int raw)"
+        kind: code_function
+        loc: "L7-L10"
+        quote: "double readPressureBar(int raw) {"
+
+failed_code_documents:
+  # kl read 단계에서 failed로 보고되어 trace 심볼 대상에서 제외되는 파일
+  - path: corrupt.cpp
+    source: code
+    sha256: 544a0ce57b5d21719354b9ccc90f25b9752ea5f7a3149c3d5fff9d80d29bf551
+    read_status: failed
+    reason: "유효한 UTF-8 또는 CP949 인코딩이 아니며 NUL 바이트가 포함됨"

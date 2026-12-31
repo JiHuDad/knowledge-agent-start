@@ -2,6 +2,7 @@ package confluence
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"slices"
@@ -281,6 +282,53 @@ func TestAbnormalInputsSaved(t *testing.T) {
 		d, _, _ := saved(t, Reader{}, c.body)
 		if d.Status != c.status {
 			t.Errorf("%.60q: %s, 기대 %s %.300v", c.body, d.Status, c.status, d.Gaps)
+		}
+	}
+}
+
+func TestT212GeometryAndImages(t *testing.T) {
+	const body = `<ac:image/><p>첫째</p><p/><p><img/></p><img src="x"/>
+ <ac:structured-macro ac:name="info"><ac:rich-text-body><p>글</p><ac:image/></ac:rich-text-body></ac:structured-macro>
+ <table><tr><th colspan="2">A</th><th scope="rowgroup">B</th></tr>
+ <tr><th rowspan="2">C</th><td/><th scope="colgroup">D</th></tr>
+ <tr><th>E</th><td><img/></td></tr></table>`
+	d, _, path := saved(t, Reader{}, body)
+	var images []model.Gap
+	for _, g := range d.Gaps {
+		if g.Reason == "image" {
+			images = append(images, g)
+		}
+	}
+	if len(images) != 5 {
+		t.Fatal(d.Gaps)
+	}
+	for i, want := range []string{"body/p[0]", "", "body/p[3]", "body/macro[1]/p[1]", ""} {
+		if images[i].After != want || want != "" && !strings.HasPrefix(want, images[i].Loc+"/p[") {
+			t.Fatal(images)
+		}
+	}
+	if len(d.Cells) != 2 || d.Cells[0].Loc != "body/tbl[1]/r[2]/c[2]" {
+		t.Fatal(d.Cells)
+	}
+	for _, b := range d.Blocks {
+		if b.Kind == "table_cell" && b.Header != map[string]string{"A": "col", "B": "row", "C": "row", "D": "col", "E": "unknown"}[b.Text] {
+			t.Fatal(b)
+		}
+	}
+	for _, change := range []func(*model.Document){
+		func(x *model.Document) { x.Gaps[0].After = "body/p[3]" },
+		func(x *model.Document) { x.Cells[0].ColSpan++ },
+		func(x *model.Document) { x.Blocks[len(x.Blocks)-1].Header = "row" },
+	} {
+		raw, _ := json.Marshal(d)
+		var x model.Document
+		if err := json.Unmarshal(raw, &x); err != nil {
+			t.Fatal(err)
+		}
+		change(&x)
+		bad, _ := json.Marshal(x)
+		if (Reader{}).Verify(context.Background(), d.Ref, path, bad) == nil {
+			t.Fatal("accepted altered table or image")
 		}
 	}
 }

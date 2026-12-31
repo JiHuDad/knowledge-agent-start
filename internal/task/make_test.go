@@ -72,9 +72,9 @@ func makeOrders(t *testing.T, cfg *validate.Config, docs ...model.Document) (Sum
 		if !found || !end || !strings.HasPrefix(string(data), instruction) {
 			t.Fatal("missing safety text or boundaries")
 		}
-		var got []model.Block
+		var got []OrderBlock
 		for _, line := range strings.Split(strings.TrimSuffix(body, "\n"), "\n") {
-			var b model.Block
+			var b OrderBlock
 			if err := json.Unmarshal([]byte(line), &b); err != nil {
 				t.Fatal(err)
 			}
@@ -88,6 +88,12 @@ func makeOrders(t *testing.T, cfg *validate.Config, docs ...model.Document) (Sum
 	return s, inputs
 }
 
+func originals(bs []OrderBlock) (out []model.Block) {
+	for _, b := range bs {
+		out = append(out, b.Block)
+	}
+	return
+}
 func TestMakeSample(t *testing.T) {
 	cfg := config(t, "{{blocks}}")
 	cfg.Task.InputKB = 10
@@ -100,7 +106,7 @@ func TestMakeSample(t *testing.T) {
 	if len(inputs) != 1 || !strings.Contains(inputs[0], "정비 절차서.docx") || strings.Count(inputs[0], `"attached_to":["body/p[7]"]`) != 2 {
 		t.Fatal("sample file name and parent locations required")
 	}
-	if len(s.Orders) != 1 || !reflect.DeepEqual(s.Orders[0].Blocks, doc.Blocks) {
+	if len(s.Orders) != 1 || !reflect.DeepEqual(originals(s.Orders[0].Blocks), doc.Blocks) {
 		t.Fatal("lost or changed sample blocks")
 	}
 	raw := strings.NewReplacer("p1", "body/p[7]", "압력 기준값", "기준값은 5 bar 이하 <a&b>").Replace(goodItem)
@@ -113,7 +119,7 @@ func TestMakeSample(t *testing.T) {
 	want := doc.Blocks
 	doc.Blocks = append(doc.Blocks, model.Block{Kind: "paragraph", Loc: "body/p[999]", Text: "비밀번호：" + "합성값"})
 	filtered, _ := makeOrders(t, cfg, doc)
-	if len(filtered.Skipped) != 1 || len(filtered.Orders) != 1 || !reflect.DeepEqual(filtered.Orders[0].Blocks, want) {
+	if len(filtered.Skipped) != 1 || len(filtered.Orders) != 1 || !reflect.DeepEqual(originals(filtered.Orders[0].Blocks), want) {
 		t.Fatal("unexpected changes to sample blocks after omission")
 	}
 }
@@ -150,7 +156,7 @@ func TestMakeTable(t *testing.T) {
 				if o.Part != i+1 || o.Parts != len(s.Orders) || len(o.Blocks) == 0 || len(body)+len(o.Blocks) > len(doc.Blocks) || o.Blocks[0].Loc != doc.Blocks[len(body)].Loc {
 					t.Fatalf("bad part or block order: %+v", o)
 				}
-				body = append(body, o.Blocks...)
+				body = append(body, originals(o.Blocks)...)
 			}
 			if !reflect.DeepEqual(body, doc.Blocks) {
 				t.Fatal("missing, reordered or duplicated data cells")

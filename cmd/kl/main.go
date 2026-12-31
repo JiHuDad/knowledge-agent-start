@@ -28,6 +28,8 @@ const usage = `사용법:
   kl task make --config <kl.yaml> --docs <읽기JSON폴더> [--work task-out]
   kl task run --config <kl.yaml> --docs <읽기JSON폴더> [--work task-out] [--limit N] [--confirm-orders]
   kl task check --config <kl.yaml> --docs <읽기JSON폴더> [--work task-out]
+  kl trace make --config <kl.yaml> --docs <읽기JSON폴더> [--items <항목폴더>] [--decisions <trace-decisions.yaml>] [--work trace-out]
+  kl trace check --config <kl.yaml> --docs <읽기JSON폴더> [--items <항목폴더>] [--decisions <trace-decisions.yaml>] [--work trace-out]
   kl summary --task <작업폴더> [--read <읽기출력폴더>] [--out <파일>]
   kl validate --config <kl.yaml> [--items <항목폴더>] [--docs <읽기JSON폴더>]
 `
@@ -55,6 +57,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return runWorker(ctx, args[1:], stdout, stderr)
 	case "task":
 		return runTask(ctx, args[1:], stdout, stderr)
+	case "trace":
+		return runTrace(args[1:], stdout, stderr)
 	case "summary":
 		return runSummary(args[1:], stdout, stderr)
 	case "validate":

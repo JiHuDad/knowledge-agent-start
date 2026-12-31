@@ -92,10 +92,10 @@ func TestExample2_GFMTable(t *testing.T) {
 		t.Fatalf("ignored.table_separator = %d, want 1", doc.Ignored["table_separator"])
 	}
 	wantBlocks := []model.Block{
-		{Loc: "L1-L1/c[1]", Kind: "table_cell", Text: "항목"},
-		{Loc: "L1-L1/c[2]", Kind: "table_cell", Text: "값"},
-		{Loc: "L3-L3/c[1]", Kind: "table_cell", Text: "압력"},
-		{Loc: "L3-L3/c[2]", Kind: "table_cell", Text: "10 bar"},
+		{Loc: "L1-L1/c[1]", Table: "L1", Header: "col", Kind: "table_cell", Text: "항목"},
+		{Loc: "L1-L1/c[2]", Table: "L1", Header: "col", Kind: "table_cell", Text: "값"},
+		{Loc: "L3-L3/c[1]", Table: "L1", Kind: "table_cell", Text: "압력"},
+		{Loc: "L3-L3/c[2]", Table: "L1", Kind: "table_cell", Text: "10 bar"},
 	}
 	if !reflect.DeepEqual(doc.Blocks, wantBlocks) {
 		t.Fatalf("blocks mismatch:\ngot:  %+v\nwant: %+v", doc.Blocks, wantBlocks)

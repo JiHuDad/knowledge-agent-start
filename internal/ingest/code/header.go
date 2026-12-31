@@ -101,3 +101,74 @@ func attributeOrType(name string) bool {
 	}
 	return false
 }
+
+// Keep comments and literal contents out of directive and terminator checks.
+// A literal still counts as a token (e.g. after #endif or a semicolon).
+type lineLexer struct {
+	until string // block comment or C++ raw string terminator
+}
+
+func (l *lineLexer) code(line string) string {
+	var out strings.Builder
+	for len(line) > 0 {
+		if l.until != "" {
+			if l.until != "*/" {
+				out.WriteByte('"')
+			}
+			_, rest, ok := strings.Cut(line, l.until)
+			if !ok {
+				break
+			}
+			l.until = ""
+			line = rest
+			continue
+		}
+		i := strings.IndexAny(line, "/\"'")
+		if i < 0 {
+			if out.Len() == 0 {
+				return strings.TrimSpace(line)
+			}
+			out.WriteString(line)
+			break
+		}
+		out.WriteString(line[:i])
+		switch {
+		case strings.HasPrefix(line[i:], "//"):
+			return strings.TrimSpace(out.String())
+		case strings.HasPrefix(line[i:], "/*"):
+			out.WriteByte(' ')
+			l.until = "*/"
+			line = line[i+2:]
+		case line[i] == '/':
+			out.WriteByte('/')
+			line = line[i+1:]
+		case line[i] == '\'' && i > 0 && line[i-1] >= '0' && line[i-1] <= '9':
+			// A digit separator in a C++ numeric literal isn't a quote.
+			line = line[i+1:]
+		default:
+			quote := line[i]
+			out.WriteByte(quote)
+			raw := quote == '"' && i > 0 && line[i-1] == 'R'
+			line = line[i+1:]
+			if raw {
+				// A raw string delimiter has at most 16 characters.
+				if j := strings.IndexByte(line[:min(17, len(line))], '('); j >= 0 && !strings.ContainsAny(line[:j], " \t)\\") {
+					l.until = ")" + line[:j] + "\""
+					line = line[j+1:]
+					continue
+				}
+			}
+			for len(line) > 0 {
+				c := line[0]
+				line = line[1:]
+				if c == quote {
+					break
+				}
+				if c == '\\' && len(line) > 0 {
+					line = line[1:]
+				}
+			}
+		}
+	}
+	return strings.TrimSpace(out.String())
+}

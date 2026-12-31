@@ -111,7 +111,7 @@ func (b *batch) plan(docs []model.Document) (Summary, error) {
 		prepared, excluded := r.prepare(doc, cfg.Task.SecretMode, cfg.Sources)
 		b.prepared[doc.Ref] = prepared
 		result.Skipped = append(result.Skipped, excluded...)
-		parts, skipped, err := split(doc.Ref, prepared.blocks, p, limit)
+		parts, skipped, err := split(doc.Ref, prepared.blocks, doc.Cells, p, limit)
 		if err != nil {
 			return result, err
 		}

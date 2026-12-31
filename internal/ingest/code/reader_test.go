@@ -15,11 +15,16 @@ import (
 
 func read(t *testing.T, r Reader, data string) model.Document {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "합성 코드.CPP")
+	return readWithExtension(t, r, data, ".CPP")
+}
+
+func readWithExtension(t *testing.T, r Reader, data, ext string) model.Document {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "합성 코드"+ext)
 	if err := os.WriteFile(path, []byte(data), 0600); err != nil {
 		t.Fatal(err)
 	}
-	ref := model.SourceRef{Source: "src", Path: `하위 폴더\합성 코드.CPP`, Revision: "rev", SHA256: strings.Repeat("a", 64)}
+	ref := model.SourceRef{Source: "src", Path: `하위 폴더\합성 코드` + ext, Revision: "rev", SHA256: strings.Repeat("a", 64)}
 	doc, err := r.Read(t.Context(), ref, path)
 	if err != nil || doc.Ref != ref || doc.Blocks == nil || doc.Gaps == nil || doc.Ignored == nil {
 		t.Fatalf("doc=%+v err=%v", doc, err)
@@ -182,6 +187,184 @@ func TestDocumentProblems(t *testing.T) {
 	}
 }
 
+func TestIncludeGuard(t *testing.T) {
+	const src = "#ifndef FOO_H\n#define FOO_H\nclass Foo {};\n#endif  // FOO_H\n"
+	doc := readWithExtension(t, Reader{}, src, ".HPP")
+	checkCoverage(t, doc, src)
+	want := []model.Block{
+		{Loc: "L1-L1", Kind: "code_other", Text: "#ifndef FOO_H"},
+		{Loc: "L2-L2", Kind: "code_macro", Text: "#define FOO_H", Headings: []string{"FOO_H"}},
+		{Loc: "L3-L3", Kind: "code_type", Text: "class Foo {};", Headings: []string{"Foo"}},
+		{Loc: "L4-L4", Kind: "code_other", Text: "#endif  // FOO_H"},
+	}
+	if doc.Status != "ok" || len(doc.Gaps) != 0 || !reflect.DeepEqual(doc.Blocks, want) {
+		t.Fatal(doc)
+	}
+}
+
+func TestGuardedHeaderPrototype(t *testing.T) {
+	const src = "#ifndef H\n#define H\nint f();\n#endif"
+	doc := readWithExtension(t, Reader{}, src, ".h")
+	checkCoverage(t, doc, src)
+	if doc.Status != "ok" || len(doc.Gaps) != 0 || len(doc.Blocks) != 4 ||
+		doc.Blocks[2].Kind != "code_other" || doc.Blocks[2].Text != "int f();" ||
+		!slices.Equal(doc.Blocks[2].Headings, []string{"f()"}) {
+		t.Fatal(doc)
+	}
+	for _, tc := range []struct{ src, gap string }{
+		{"#ifndef H\n#define OTHER\nint f();\n#endif", "L3-L3"},
+		{"#ifndef H\n#define H\n#if FLAG\nint f();\n#else\n#endif\n#endif", "L4-L4"},
+		{"#ifndef H\n#define H\nBEGIN_PUMP_BLOCK(reset);\n#endif", "L3-L3"},
+	} {
+		doc := readWithExtension(t, Reader{}, tc.src, ".h")
+		checkCoverage(t, doc, tc.src)
+		if doc.Status != "partial" || len(doc.Gaps) != 1 || doc.Gaps[0].Loc != tc.gap {
+			t.Fatal(doc)
+		}
+	}
+}
+
+func TestConditionalGaps(t *testing.T) {
+	for _, tc := range []struct {
+		src        string
+		directives []int
+		gaps       []string
+	}{
+		{"#if FLAG\nvoid f();\n#else\n#endif", []int{1, 3, 4}, []string{"L2-L2 unknown_element"}},
+		{"#if CHECK\nint fake();", nil, []string{"L1-L1 macro", "L2-L2 unknown_element"}},
+		{"  # ifdef A\nBEGIN_PUMP_BLOCK(a)\n\t# elif B  \nBEGIN_PUMP_BLOCK(b)\n#else\n#endif // A",
+			[]int{1, 3, 5, 6}, []string{"L2-L2 macro", "L4-L4 macro"}},
+		{"#if_extra\n#elsewhere\n#endifx", nil, []string{"L1-L3 macro"}},
+	} {
+		doc := read(t, Reader{}, tc.src)
+		checkCoverage(t, doc, tc.src)
+		if doc.Status != "partial" || len(doc.Blocks) != len(tc.directives) || len(doc.Gaps) != len(tc.gaps) {
+			t.Fatalf("%q: %+v", tc.src, doc)
+		}
+		for i, n := range tc.directives {
+			if b := doc.Blocks[i]; b.Loc != loc(n, n) || b.Kind != "code_other" || len(b.Headings) != 0 {
+				t.Error(b)
+			}
+		}
+		for i, want := range tc.gaps {
+			if g := doc.Gaps[i]; g.Loc+" "+g.Reason != want {
+				t.Error(g)
+			}
+		}
+	}
+}
+
+func TestDamagedConditionals(t *testing.T) {
+	for _, tc := range []struct {
+		src   string
+		lines []int
+	}{
+		{"#ifndef H\n#define H\nclass A {};", []int{1}},
+		{"#if FLAG\nint y;", []int{1}},
+		{"int y;\n#endif\n#else", []int{2, 3}},
+		{"#if X\n#endif BEGIN_BLOCK(x)\nint y;", []int{1, 2}},
+		{"#if\n#ifdef\n#endif", []int{1, 2, 3}},
+		{"#ifndef /* empty */\n#endif", []int{1, 2}},
+		{"#if X\n#elif // empty\n#endif", []int{1, 2, 3}},
+		{"#if X\n#else /* ignored */ token\n#endif", []int{1, 2, 3}},
+		{"#if X\n#else\n#else\n#endif", []int{1, 2, 3, 4}},
+		{"#if X\n#else\n#elif Y\n#endif", []int{1, 2, 3, 4}},
+		{"#elif Y", []int{1}},
+	} {
+		doc := readWithExtension(t, Reader{}, tc.src, ".h")
+		checkCoverage(t, doc, tc.src)
+		if doc.Status != "partial" || len(doc.Gaps) != len(tc.lines) {
+			t.Errorf("%q: %+v", tc.src, doc)
+			continue
+		}
+		for i, n := range tc.lines {
+			if g := doc.Gaps[i]; g.Loc != loc(n, n) || g.Reason != "macro" {
+				t.Errorf("%q: %+v", tc.src, g)
+			}
+		}
+	}
+}
+
+func TestNestedConditionals(t *testing.T) {
+	const src = "#if A\n# ifdef B\n# elif C\n# else /* fallback */ // B\n# endif /* B */\n#endif // A"
+	doc := read(t, Reader{}, src)
+	checkCoverage(t, doc, src)
+	if doc.Status != "ok" || len(doc.Blocks) != 6 {
+		t.Fatal(doc)
+	}
+	for _, b := range doc.Blocks {
+		if b.Kind != "code_other" || len(b.Headings) != 0 {
+			t.Error(b)
+		}
+	}
+}
+
+func TestBranchAcrossSymbol(t *testing.T) {
+	for _, src := range []string{
+		"void f() {\n#if CHECK\nrun();\n#endif\n}",
+		"#ifdef WIDE\nvoid f(long a)\n#else\nvoid f(int a)\n#endif\n{\n  g();\n}",
+		"#ifdef WIDE\nvoid f(long a) {\n#else\nvoid f(int a) {\n#endif\n  g();\n}",
+		"#ifdef WIDE\nstruct Wide {\n#else\nstruct Narrow {\n#endif\n  int value;\n};",
+	} {
+		for _, ext := range []string{".c", ".cpp"} {
+			doc := readWithExtension(t, Reader{}, src, ext)
+			checkCoverage(t, doc, src)
+			if doc.Status != "partial" || len(doc.Blocks) != 0 || len(doc.Gaps) != 1 ||
+				doc.Gaps[0].Loc != loc(1, strings.Count(src, "\n")+1) || doc.Gaps[0].Reason != "macro" {
+				t.Errorf("%s: %+v", ext, doc)
+			}
+		}
+	}
+}
+
+func TestBranchExtent(t *testing.T) {
+	for _, tc := range []struct {
+		src   string
+		spans []Span
+		want  string
+	}{
+		// The group extends beyond the tag and includes another indexed statement.
+		{"void f() {\n#if A\n}\n#else\nint y;\n}\n#endif", []Span{
+			{Start: 1, End: 3, Kind: "code_function"}, {Start: 5, End: 5, Kind: "code_other"},
+		}, "L1-L7"},
+		// A later tag can expand backwards over earlier indexed branches.
+		{"#if A\nstruct A {\n#elif B\nstruct B {\n#else\nstruct C {\n#endif\n};", []Span{
+			{Start: 2, End: 2, Kind: "code_type"}, {Start: 6, End: 8, Kind: "code_type"},
+		}, "L1-L8"},
+	} {
+		doc := model.Document{Status: "ok"}
+		if err := assemble(&doc, strings.Split(tc.src, "\n"), tc.spans); err != nil {
+			t.Fatal(err)
+		}
+		checkCoverage(t, doc, tc.src)
+		if doc.Status != "partial" || len(doc.Blocks) != 0 || len(doc.Gaps) != 1 ||
+			doc.Gaps[0].Loc != tc.want || doc.Gaps[0].Reason != "macro" {
+			t.Errorf("%s: %+v", tc.src, doc)
+		}
+	}
+}
+
+func TestConditionalInsideSplitGap(t *testing.T) {
+	const src = "#if FLAG\nBEGIN_PUMP_BLOCK(a)\n#else\nBEGIN_PUMP_BLOCK(b)\n#endif\nvoid f() {}"
+	doc := model.Document{Status: "ok"}
+	gap := Span{Start: 2, End: 6, Reason: "ambiguous_macro", Detail: "ambiguous header"}
+	if err := assemble(&doc, strings.Split(src, "\n"), []Span{gap}); err != nil {
+		t.Fatal(err)
+	}
+	checkCoverage(t, doc, src)
+	if doc.Status != "partial" || len(doc.Blocks) != 3 || len(doc.Gaps) != 3 {
+		t.Fatal(doc)
+	}
+	for i, n := range []int{1, 3, 5} {
+		if b := doc.Blocks[i]; b.Kind != "code_other" || b.Loc != loc(n, n) || len(b.Headings) != 0 {
+			t.Error(b)
+		}
+		if g := doc.Gaps[i]; g.Loc != loc(n+1, n+1) || g.Reason != gap.Reason || g.Detail != gap.Detail {
+			t.Error(g)
+		}
+	}
+}
+
 func TestGaps(t *testing.T) {
 	const src = `#define JOIN(a,b) a ## b
 #define LONG(x) \
@@ -200,16 +383,17 @@ void broken() {
 `
 	doc := read(t, Reader{}, src)
 	checkCoverage(t, doc, src)
-	if doc.Status != "partial" || len(doc.Blocks) != 3 || len(doc.Gaps) != 2 {
+	if doc.Status != "partial" || len(doc.Blocks) != 8 || len(doc.Gaps) != 3 {
 		t.Fatal(doc)
 	}
-	for i, loc := range []string{"L1-L1", "L2-L3", "L5-L5"} {
-		if doc.Blocks[i].Loc != loc || (doc.Blocks[i].Kind == "code_macro") != (i < 2) {
+	for i, want := range []string{"L1-L1 code_macro", "L2-L3 code_macro", "L4-L4 code_other", "L5-L5 code_function",
+		"L6-L6 code_other", "L8-L8 code_other", "L9-L9 code_other", "L11-L11 code_other"} {
+		if b := doc.Blocks[i]; b.Loc+" "+b.Kind != want {
 			t.Error(doc.Blocks)
 		}
 	}
-	for i, loc := range []string{"L4-L4", "L6-L14"} {
-		if doc.Gaps[i].Loc != loc || doc.Gaps[i].Reason != "macro" {
+	for i, loc := range []string{"L7-L7", "L10-L10", "L12-L14"} {
+		if doc.Gaps[i].Loc != loc || doc.Gaps[i].Reason != "unknown_element" {
 			t.Error(doc.Gaps)
 		}
 	}
@@ -220,7 +404,6 @@ func TestIndexedRegions(t *testing.T) {
 		{"Widget w(42);", "code_other", "w"},
 		{"class Mixed { public: void f(); };", "code_type", "Mixed"},
 		{"namespace A { int hidden(); }", "code_other", ""},
-		{"void f() {\n#if CHECK\nrun();\n#endif\n}", "code_function", "f()"},
 		{"template<typename T>\nT max(T a,T b) {return a;}", "code_function", "max(T a, T b)"},
 		{"enum E { A, B };", "code_type", "E"},
 		{"union U { int n; };", "code_type", "U"},
@@ -240,7 +423,7 @@ func TestIndexedRegions(t *testing.T) {
 func TestUncertainRegions(t *testing.T) {
 	for _, src := range []string{
 		"void f() { if (v]) {} }", "void f( {", "}", "namespace N {\nint f();",
-		"void f() {\n if (v]) {\n  int hidden();\n }\n}", "#if CHECK\nint fake();", "DEFINE(f);",
+		"void f() {\n if (v]) {\n  int hidden();\n }\n}", "DEFINE(f);",
 		"/* open\nvoid fake();", "int a; int b;", "void f() { auto x = R\"tag(};\n}",
 	} {
 		doc := read(t, Reader{}, src)
@@ -335,7 +518,7 @@ func TestDeclarationBoundaries(t *testing.T) {
 // before include
 #include "file.h"
 #ifndef FLAG
-// inside gap
+// inside guard
 #endif
 int prototype();
 // REQ-RUN
@@ -351,10 +534,11 @@ check() { return true; }
 }`
 	doc := read(t, Reader{}, src)
 	checkCoverage(t, doc, src, 4, 6, 16)
-	if doc.Status != "partial" || len(doc.Gaps) != 1 || doc.Gaps[0].Loc != "L7-L10" || doc.Gaps[0].Reason != "macro" {
+	if doc.Status != "partial" || len(doc.Gaps) != 1 || doc.Gaps[0].Loc != "L10-L10" || doc.Gaps[0].Reason != "unknown_element" {
 		t.Fatal(doc)
 	}
-	want := []string{"L1-L3 code_comment", "L5-L5 code_comment", "L11-L13 code_function", "L14-L15 code_comment",
+	want := []string{"L1-L3 code_comment", "L5-L5 code_comment", "L7-L7 code_other", "L8-L8 code_comment",
+		"L9-L9 code_other", "L11-L13 code_function", "L14-L15 code_comment",
 		"L17-L17 code_other", "L18-L20 code_function", "L21-L21 code_other"}
 	if len(doc.Blocks) != len(want) {
 		t.Fatal(doc)
@@ -380,10 +564,9 @@ int
 two() { return 2; }`
 	doc := read(t, Reader{}, src)
 	checkCoverage(t, doc, src, 8)
-	if doc.Status != "partial" || len(doc.Gaps) != 2 ||
-		doc.Gaps[0].Loc != "L2-L2" || doc.Gaps[1].Loc != "L6-L6" ||
-		len(doc.Blocks) != 4 || doc.Blocks[0].Kind != "code_comment" || doc.Blocks[1].Loc != "L3-L5" ||
-		doc.Blocks[2].Kind != "code_comment" || doc.Blocks[3].Loc != "L9-L11" {
+	if doc.Status != "ok" || len(doc.Gaps) != 0 || len(doc.Blocks) != 6 ||
+		doc.Blocks[0].Kind != "code_comment" || doc.Blocks[1].Kind != "code_other" || doc.Blocks[2].Loc != "L3-L5" ||
+		doc.Blocks[3].Kind != "code_other" || doc.Blocks[4].Kind != "code_comment" || doc.Blocks[5].Loc != "L9-L11" {
 		t.Fatal(doc)
 	}
 }

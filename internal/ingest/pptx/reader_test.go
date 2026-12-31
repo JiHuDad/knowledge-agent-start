@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"os"
@@ -222,4 +223,28 @@ func broken() map[string]string {
 	f := ordered()
 	f[first] = "<p:sld>"
 	return f
+}
+
+func TestT212FirstRowCol(t *testing.T) {
+	row := "<a:tr><a:tc><a:txBody>" + para("A") + "</a:txBody></a:tc><a:tc><a:txBody>" + para("B") + "</a:txBody></a:tc></a:tr>"
+	path := save(t, "표.pptx", pack(t, deck(frame("2", `<a:tbl><a:tblPr firstRow="1" firstCol="1"/>`+row+row+"</a:tbl>"))))
+	r := pptx.Reader{}
+	d, err := r.Read(context.Background(), model.SourceRef{}, path)
+	if err != nil || len(d.Blocks) != 4 {
+		t.Fatal(err, d)
+	}
+	for i, h := range []string{"col", "col", "row", ""} {
+		if d.Blocks[i].Header != h {
+			t.Fatal(d)
+		}
+	}
+	for _, tamper := range []bool{false, true} {
+		if tamper {
+			d.Blocks[2].Header = ""
+		}
+		raw, _ := json.Marshal(d)
+		if err := r.Verify(context.Background(), d.Ref, path, raw); (err != nil) != tamper {
+			t.Fatal(err, tamper)
+		}
+	}
 }

@@ -19,6 +19,7 @@ type section struct {
 }
 
 type position struct {
+	firstRow, firstCol                bool
 	loc, alt                          string
 	shape, title, hint, hidden, image bool
 	line                              *strings.Builder
@@ -110,12 +111,21 @@ func (s *section) visit(n *node, pos position) {
 			s.paragraph(n, pos)
 		}
 		return
+	case tag == "a:tbl":
+		for _, prop := range n.Kids {
+			if prop.Name == "a:tblPr" {
+				pos.firstRow = yes(prop.Attrs["firstRow"])
+				pos.firstCol = yes(prop.Attrs["firstCol"])
+				break
+			}
+		}
 	case tag == "a:tr":
 		if !pos.shape || pos.row != nil {
 			s.strange(n, loc)
 			return
 		}
 		pos.loc = s.number(loc, "r")
+		pos.firstRow = pos.firstRow && strings.HasSuffix(pos.loc, "/r[1]")
 		pos.row = &columns{next: 1}
 	case tag == "a:tc":
 		if pos.row == nil || pos.cell != nil {
@@ -360,7 +370,7 @@ func (s *section) tableCell(n *node, pos position) {
 	c := new(cellText)
 	pos.cell = c
 	s.descend(n, pos)
-	if len(c.lines) == 0 {
+	if len(c.lines) == 0 && (cover || yes(a["vMerge"])) {
 		return
 	}
 	if cover || yes(a["vMerge"]) {
@@ -368,6 +378,15 @@ func (s *section) tableCell(n *node, pos position) {
 		return
 	}
 	b := model.Block{Loc: pos.loc, Kind: "table_cell", Text: strings.Join(c.lines, "\n"), Hidden: pos.hidden}
+	if pos.firstRow {
+		b.Header = "col"
+	} else if pos.firstCol && r.next == 2 {
+		b.Header = "row"
+	}
+	if len(c.lines) == 0 {
+		s.doc.Cells = append(s.doc.Cells, model.Cell{Loc: b.Loc, Header: b.Header, RowSpan: max(1, height), ColSpan: max(1, width)})
+		return
+	}
 	if c.listed {
 		b.ParagraphDepths = c.levels
 	}

@@ -9,6 +9,18 @@ import (
 	"kl/internal/validate"
 )
 
+type HeaderRef struct {
+	Loc  string `json:"loc"`
+	Text string `json:"text"`
+}
+type OrderBlock struct {
+	model.Block
+	ColHeaders []HeaderRef `json:"col_headers,omitempty"`
+	RowHeaders []HeaderRef `json:"row_headers,omitempty"`
+	FirstRow   []HeaderRef `json:"first_row,omitempty"`
+	FirstCol   []HeaderRef `json:"first_col,omitempty"`
+}
+
 // Order is local metadata. Only the corresponding order-<n>.md goes to the CLI.
 type Order struct {
 	ID          string          `json:"id"`
@@ -17,7 +29,7 @@ type Order struct {
 	Parts       int             `json:"parts"`
 	DocSHA256   string          `json:"doc_sha256"`
 	InputSHA256 string          `json:"input_sha256"`
-	Blocks      []model.Block   `json:"blocks"`
+	Blocks      []OrderBlock    `json:"blocks"`
 }
 
 type Skipped struct {

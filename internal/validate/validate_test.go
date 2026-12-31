@@ -568,3 +568,22 @@ output: out
 		}
 	}
 }
+
+func TestTraceLinkMarkers(t *testing.T) {
+	base := strings.Replace(taskBase, "links: {}", "links: {implements: {from: [code], to: [requirement]}, verifies: {from: [test_code], to: [requirement]}}", 1)
+	parse := func(markers string) (*Config, []Issue) {
+		return ParseConfig("kl.yaml", []byte("trace: {link_markers: "+markers+"}\n"+base), ".")
+	}
+	cfg, issues := parse(`{implements: "구현:"}`)
+	if len(issues) > 0 || cfg.TraceMarkers()["implements"] != "구현:" || cfg.TraceMarkers()["verifies"] != "Verifies:" {
+		t.Fatal(issues, cfg)
+	}
+	for _, value := range []string{
+		"[]", "{unknown: x}", "{implements: true}", "{implements: []}", "{implements: '  '}",
+		"{implements: x, verifies: ' x '}", "{implements: 'Verifies:'}", "{implements: x, implements: y}",
+	} {
+		if _, issues := parse(value); len(issues) == 0 {
+			t.Errorf("accepted %s", value)
+		}
+	}
+}

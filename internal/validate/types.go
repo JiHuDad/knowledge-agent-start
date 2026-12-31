@@ -96,17 +96,18 @@ type Config struct {
 	Output    string
 	Limits    LimitsConfig
 	Task      TaskConfig
+	Trace     TraceConfig
 	BaseDir   string
 }
 
 // Evidence represents one source citation in an item's frontmatter.
 type Evidence struct {
-	Source string
-	Path   string
-	SHA256 string
-	Loc    string
-	Quote  string
-	Line   int
+	Source string `json:"source" yaml:"source"`
+	Path   string `json:"path" yaml:"path"`
+	SHA256 string `json:"sha256" yaml:"sha256"`
+	Loc    string `json:"loc" yaml:"loc"`
+	Quote  string `json:"quote" yaml:"quote"`
+	Line   int    `json:"-" yaml:"-"`
 }
 
 // Link represents one directed link in an item's frontmatter.

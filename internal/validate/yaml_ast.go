@@ -28,6 +28,7 @@ const (
 
 type yamlMapEntry struct {
 	Key       string
+	KeyTag    string
 	KeyLine   int
 	Value     *yamlNode
 	ValueLine int
@@ -238,6 +239,7 @@ func convertYAMLNode(file string, n *yaml.Node, lineOffset, depth int, issues *[
 			val := convertYAMLNode(file, vNode, lineOffset, depth+1, issues)
 			out.MapItems = append(out.MapItems, yamlMapEntry{
 				Key:       key,
+				KeyTag:    kNode.ShortTag(),
 				KeyLine:   kLine,
 				Value:     val,
 				ValueLine: vLine,

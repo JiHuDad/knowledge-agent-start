@@ -665,8 +665,10 @@ func openTicks(cell string) (open int) {
 func (c *converter) table(t *east.Table) {
 	for row := t.FirstChild(); row != nil; row = row.NextSibling() {
 		at := row.Pos()
+		header := ""
 		if row.Kind() == east.KindTableHeader {
 			at = t.Pos()
+			header = "col"
 		}
 		no := c.line(at)
 		eol := c.starts[no] - 1
@@ -691,7 +693,7 @@ func (c *converter) table(t *east.Table) {
 				body = c.inline(cell, no, no, loc)
 			}
 			c.blocks = append(c.blocks, blockRec{start: no, end: no, col: i + 1,
-				block: model.Block{Loc: loc, Kind: "table_cell", Text: body}})
+				block: model.Block{Loc: loc, Kind: "table_cell", Text: body, Header: header, Table: fmt.Sprintf("L%d", c.line(t.Pos()))}})
 			cell = cell.NextSibling()
 		}
 	}

@@ -142,7 +142,7 @@ func (c *checked) locations() error {
 		}
 	}
 	for i, g := range d.Gaps {
-		if g.Sources != nil {
+		if g.After != "" || g.Sources != nil {
 			return fmt.Errorf("누락 %d에 sources가 있으면 안 됨", i)
 		}
 		if g.Loc == "document" {
@@ -493,6 +493,7 @@ func (c *checked) structure() error {
 		blank = false
 	}
 
+	var tableStart int
 	var levels []int
 	var path []string
 	for i, b := range c.doc.Blocks {
@@ -503,7 +504,7 @@ func (c *checked) structure() error {
 		trimmed := strings.TrimLeft(body, " \t")
 		marked := markerRE.MatchString(trimmed)
 		asItem := marked || follows[r.start]
-		valid := b.RowSpan == 0 && b.ColSpan == 0 && !b.Hidden && b.ParagraphDepths == nil &&
+		valid := (b.Kind == "table_cell" || b.Table == "" && b.Header == "") && b.RowSpan == 0 && b.ColSpan == 0 && !b.Hidden && b.ParagraphDepths == nil &&
 			(b.Kind == "code" || b.Language == "") && (b.Kind == "list_item" || b.ListDepth == 0)
 		heading := 0
 		switch b.Kind {
@@ -532,6 +533,12 @@ func (c *checked) structure() error {
 		case "code":
 			valid = valid && c.codeBlock(b, r, bases[r.start])
 		case "table_cell":
+			header := ""
+			if r.start < len(c.lines) && delimRE.MatchString(c.lines[r.start]) && !c.covered[r.start+1] {
+				tableStart = r.start
+				header = "col"
+			}
+			valid = valid && tableStart > 0 && b.Header == header && b.Table == fmt.Sprintf("L%d", tableStart)
 		default:
 			valid = false
 		}

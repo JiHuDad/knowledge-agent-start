@@ -5,8 +5,13 @@
     "revision": "",
     "sha256": "42868cd4192acdf4d60b2343f7c2c5149cb2b4f72968a97f56da19a00ad98310"
   },
-  "status": "partial",
+  "status": "ok",
   "blocks": [
+    {
+      "loc": "L1-L1",
+      "kind": "code_other",
+      "text": "#ifndef SAMPLE_PUMP_CONTROLLER_H"
+    },
     {
       "loc": "L2-L2",
       "kind": "code_macro",
@@ -44,20 +49,14 @@
       "loc": "L27-L28",
       "kind": "code_other",
       "text": "}  // namespace pump\n}  // namespace sample"
-    }
-  ],
-  "gaps": [
-    {
-      "loc": "L1-L1",
-      "reason": "macro",
-      "detail": "전처리기 분기 지시문(#ifndef)"
     },
     {
       "loc": "L30-L30",
-      "reason": "macro",
-      "detail": "전처리기 분기 지시문(#endif)"
+      "kind": "code_other",
+      "text": "#endif  // SAMPLE_PUMP_CONTROLLER_H"
     }
   ],
+  "gaps": [],
   "ignored": {
     "blank_line": 6,
     "include": 1

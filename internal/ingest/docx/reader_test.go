@@ -580,3 +580,23 @@ func TestAttachedToByKindAndID(t *testing.T) {
 		t.Fatal("accepted wrong parent")
 	}
 }
+
+func TestT212RowHeader(t *testing.T) {
+	row := func(attr string) string {
+		return "<w:tr><w:trPr><w:tblHeader " + attr + "/></w:trPr><w:tc><w:tcPr><w:gridSpan w:val=\"2\"/></w:tcPr>" + para("항목") + "</w:tc></w:tr>"
+	}
+	path := build(t, "머리글.docx", basic("<w:tbl>"+row("")+row(`w:val="0"`)+"</w:tbl>"))
+	d := read(t, path, model.SourceRef{})
+	if len(d.Blocks) != 2 || d.Blocks[0].Header != "col" || d.Blocks[0].ColSpan != 2 || d.Blocks[1].Header != "" {
+		t.Fatal(d)
+	}
+	for _, tamper := range []bool{false, true} {
+		if tamper {
+			d.Blocks[0].Header = ""
+		}
+		raw, _ := json.Marshal(d)
+		if err := (docx.Reader{}).Verify(context.Background(), d.Ref, path, raw); (err != nil) != tamper {
+			t.Fatal(err, tamper)
+		}
+	}
+}

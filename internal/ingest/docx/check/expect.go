@@ -20,6 +20,7 @@ type node = xmlverify.Node
 type derived struct {
 	title   string
 	blocks  []model.Block
+	cells   []model.Cell
 	values  []model.SourceValue
 	gaps    []wanted
 	ignored map[string]int
@@ -990,6 +991,10 @@ func (d *derived) row(at string, n *node, tops map[int]int) {
 	if h := first(props, "w:hidden"); h != nil {
 		concealed = switched(h)
 	}
+	header := ""
+	if flag := first(props, "w:tblHeader"); flag != nil && switched(flag) {
+		header = "col"
+	}
 	left := -1
 	d.each(at, n, func(k *node) bool {
 		if k.Name == "w:trPr" || k.Name == "w:tblPrEx" {
@@ -1008,6 +1013,10 @@ func (d *derived) row(at string, n *node, tops map[int]int) {
 		if below || across == "continue" {
 			if below && top >= 0 {
 				d.blocks[top].RowSpan = max(d.blocks[top].RowSpan, 1) + 1
+			} else if below && top <= -2 {
+				d.cells[-top-2].RowSpan++
+			} else if !below && left <= -2 {
+				d.cells[-left-2].ColSpan += width
 			} else if !below && left >= 0 {
 				d.blocks[left].ColSpan = max(d.blocks[left].ColSpan, 1) + width
 			}
@@ -1019,10 +1028,17 @@ func (d *derived) row(at string, n *node, tops map[int]int) {
 		} else {
 			i := d.cell(here, k)
 			if i >= 0 {
+				d.blocks[i].Header = header
 				d.blocks[i].Hidden = d.blocks[i].Hidden || concealed
 				if width > 1 {
 					d.blocks[i].ColSpan = width
 				}
+			}
+			if i < 0 {
+				meta := model.Cell{Loc: here, RowSpan: 1, ColSpan: width}
+				meta.Header = header
+				d.cells = append(d.cells, meta)
+				i = -1 - len(d.cells)
 			}
 			delete(tops, col)
 			if down != "" {

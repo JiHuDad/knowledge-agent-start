@@ -111,12 +111,14 @@ func ParseConfig(file string, data []byte, baseDir string) (*Config, []Issue) {
 		"output":    true,
 		"limits":    true,
 		"task":      true,
+		"trace":     true,
 	}
 	requiredTop := []string{
 		"version", "project", "sources", "kinds", "ids", "links", "templates", "output",
 	}
 	present := map[string]bool{}
 	var outputLine int
+	var trace *yamlNode
 
 	for _, entry := range root.MapItems {
 		if !allowedTop[entry.Key] {
@@ -223,6 +225,8 @@ func ParseConfig(file string, data []byte, baseDir string) (*Config, []Issue) {
 			issues = append(issues, limIssues...)
 			cfg.Limits = lim
 
+		case "trace":
+			trace = entry.Value
 		case "task":
 			issues = append(issues, parseTask(file, entry.Value, &cfg.Task)...)
 		}
@@ -239,11 +243,15 @@ func ParseConfig(file string, data []byte, baseDir string) (*Config, []Issue) {
 		}
 	}
 
+	if trace != nil {
+		issues = append(issues, parseTrace(file, trace, cfg)...)
+	}
+
 	// Validate links reference known kinds (when kinds are defined).
 	if len(cfg.Kinds) > 0 {
 		for linkName, rule := range cfg.Links {
 			for _, k := range rule.From {
-				if _, ok := cfg.Kinds[k]; !ok {
+				if !cfg.linkKind(k) {
 					issues = append(issues, Issue{
 						File:    file,
 						Line:    rule.Line,
@@ -253,7 +261,7 @@ func ParseConfig(file string, data []byte, baseDir string) (*Config, []Issue) {
 				}
 			}
 			for _, k := range rule.To {
-				if _, ok := cfg.Kinds[k]; !ok {
+				if !cfg.linkKind(k) {
 					issues = append(issues, Issue{
 						File:    file,
 						Line:    rule.Line,
@@ -457,6 +465,10 @@ func parseKinds(file string, node *yamlNode) (map[string]string, []Issue) {
 		return kinds, issues
 	}
 	for _, e := range node.MapItems {
+		if e.Key == CodeFormat || e.Key == "test_code" {
+			issues = append(issues, Issue{File: file, Line: e.KeyLine, Code: "config.reserved_kind", Message: "code and test_code are reserved link roles"})
+			continue
+		}
 		if e.Value.Kind != yamlScalar || strings.TrimSpace(e.Value.Value) == "" {
 			issues = append(issues, Issue{
 				File:    file,
@@ -713,8 +725,22 @@ func MatchID(cfg *Config, kind, id string) bool {
 	if len(errs) > 0 {
 		return false
 	}
+	re, err := regexp.Compile("^" + idPattern(tokens, kindCode) + "$")
+	return err == nil && re.MatchString(id)
+}
+
+// IDPattern returns the unanchored ID expression with the feature in capture 1, if present.
+func IDPattern(cfg *Config, kind string) (*regexp.Regexp, error) {
+	tokens, errs := parseIDsTemplate(cfg.IDs)
+	code, ok := cfg.Kinds[kind]
+	if !ok || len(errs) > 0 || cfg.IDs == "" {
+		return nil, fmt.Errorf("invalid ID template or kind")
+	}
+	return regexp.Compile(idPattern(tokens, code))
+}
+
+func idPattern(tokens []idToken, kindCode string) string {
 	var pattern strings.Builder
-	pattern.WriteString("^")
 	for idx, tok := range tokens {
 		switch tok.kind {
 		case "literal":
@@ -728,7 +754,7 @@ func MatchID(cfg *Config, kind, id string) bool {
 				nextCh := tokens[idx+1].literal[:1]
 				excl += regexp.QuoteMeta(nextCh)
 			}
-			pattern.WriteString("[^" + excl + "]+")
+			pattern.WriteString("([^" + excl + "]+)")
 		case "num":
 			if tok.width > 0 {
 				pattern.WriteString(fmt.Sprintf("[0-9]{%d}", tok.width))
@@ -737,12 +763,7 @@ func MatchID(cfg *Config, kind, id string) bool {
 			}
 		}
 	}
-	pattern.WriteString("$")
-	re, err := regexp.Compile(pattern.String())
-	if err != nil {
-		return false
-	}
-	return re.MatchString(id)
+	return pattern.String()
 }
 
 func resolveConfigPath(baseDir, p string) string {

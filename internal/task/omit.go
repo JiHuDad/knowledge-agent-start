@@ -15,7 +15,7 @@ import (
 // rule masks the location in the order.
 type preparedBlock struct {
 	model.Block
-	loc string
+	loc, table, header string
 }
 
 type preparedDocument struct {
@@ -34,7 +34,7 @@ func isCSV(doc model.Document, sources []validate.SourceConfig) bool {
 	})
 }
 
-// Markdown exposes source lines but no table ID. A blank line separates
+// Legacy Markdown exposes source lines but no table ID. A blank line separates
 // tables even when there is no intervening block. Only the delimiter just
 // below the header may be absent within a table.
 type markdownTable struct {
@@ -94,6 +94,9 @@ func (r redactor) prepare(doc model.Document, mode string, sources []validate.So
 		id := "csv"
 		if !csv {
 			id = containerID(b.Loc, &md)
+			if b.Table != "" {
+				id = b.Table
+			}
 		}
 		containers[i] = id
 		if id != "" && !sensitive[id] && (mask.SecretLabel(b.Text) || csv && slices.ContainsFunc(b.Headings, mask.SecretLabel)) {
@@ -118,7 +121,11 @@ func (r redactor) prepare(doc model.Document, mode string, sources []validate.So
 			skipped = append(skipped, Skipped{ref, b.Loc, "secret"})
 			continue
 		}
-		result.blocks = append(result.blocks, preparedBlock{r.block(b, redact), b.Loc})
+		prepared := preparedBlock{Block: r.block(b, redact), loc: b.Loc}
+		if b.Kind == "table_cell" && !csv {
+			prepared.table, prepared.header = id, b.Header
+		}
+		result.blocks = append(result.blocks, prepared)
 	}
 	// Keep only genuine retained parent locations and use the same masked
 	// spelling as their blocks. Do not mutate the reader's slices.

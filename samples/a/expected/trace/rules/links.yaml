@@ -1,0 +1,53 @@
+# 견본 A 규칙 기반(R1) 연결 기대값 (T197 개정)
+# 근거: plan/design/2-trace.md 3절 ([언급과 관계]), 6절
+# 범위: rule:R1 만 포함 (AI 후보 origin: ai 및 R4/R5/R6 제외)
+#
+# [언급과 관계] 기준:
+# - fact 연결은 (a) code_function 앞 붙은 주석 줄 맨 앞에 link_markers(Implements:/Verifies:/Satisfies:) 표시 + ID가 있고
+#   links 방향이 유일하게 맞을 때, 또는 (b) 사람이 accept 했을 때뿐이다.
+# - 현행 samples/a/src/의 주석은 `// REQ-PUMP-007`뿐이므로 fact 연결은 0건, 아래 2건은 hypothesis 후보로 기록한다.
+
+fact_links: []
+
+links:
+  - type: implements
+    from:
+      symbol: "code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar)"
+    to:
+      item: "REQ-PUMP-007"
+    origin: "rule:R1"
+    basis: hypothesis
+    verification_status: unverified_candidate
+    evidence:
+      - source: code
+        path: pump_controller.cpp
+        sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+        loc: "L8-L15"
+        quote: "// REQ-PUMP-007"
+      - source: wiki
+        path: pump-overview.xhtml
+        sha256: 0fca84430e21df903b2f97ecd4de061007d516f39216409026a848a8fa0e34ff
+        loc: "body/p[4]"
+        quote: "압력 10\u00a0bar 초과"
+    reason: "함수(code_function) 앞 붙은 주석에 요구사항 ID REQ-PUMP-007이 있으나 줄 맨 앞 Implements: 표시가 없으므로 fact가 아닌 hypothesis 후보로 기록한다."
+
+  - type: verifies
+    from:
+      symbol: "code:pump_controller_test.cpp#sample::pump::testOverpressureStopsPump()"
+    to:
+      item: "REQ-PUMP-007"
+    origin: "rule:R1"
+    basis: hypothesis
+    verification_status: unverified_candidate
+    evidence:
+      - source: code
+        path: pump_controller_test.cpp
+        sha256: 5223c4faa172ef3cf011a386758d39dd214a209575689c53bbb4fe2275fd1ab1
+        loc: "L8-L13"
+        quote: "// REQ-PUMP-007"
+      - source: wiki
+        path: pump-overview.xhtml
+        sha256: 0fca84430e21df903b2f97ecd4de061007d516f39216409026a848a8fa0e34ff
+        loc: "body/p[4]"
+        quote: "압력 10\u00a0bar 초과"
+    reason: "시험 함수(test_code, *_test.*) 앞 붙은 주석에 요구사항 ID REQ-PUMP-007이 있으나 줄 맨 앞 Verifies: 표시가 없으므로 fact가 아닌 hypothesis 후보로 기록한다."

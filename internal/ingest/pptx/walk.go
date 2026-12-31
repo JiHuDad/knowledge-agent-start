@@ -11,6 +11,7 @@ import (
 
 // scope는 자식에게만 물려준다. 같은 id의 문단·행 번호는 counter로 공유한다.
 type scope struct {
+	firstRow, firstCol                         bool
 	loc, alt                                   string
 	hidden, title, notes, placeholder, picture bool
 	count                                      *counter
@@ -72,6 +73,15 @@ func (w *walker) walk(n *track.Node, s scope) {
 	case "a:br":
 		if s.paragraph != nil {
 			s.paragraph.WriteByte('\n')
+		}
+		w.inside(n, s)
+	case "a:tbl":
+		for _, k := range elements(n) {
+			if k.Name == "a:tblPr" {
+				s.firstRow = on(k.Attrs["firstRow"])
+				s.firstCol = on(k.Attrs["firstCol"])
+				break
+			}
 		}
 		w.inside(n, s)
 	case "a:tr":
@@ -294,7 +304,7 @@ func (w *walker) tableCell(n *track.Node, s scope) {
 	s.loc += fmt.Sprintf("/c[%d]", s.row.column)
 	s.cell = &cell{}
 	w.inside(n, s)
-	if len(s.cell.texts) == 0 {
+	if len(s.cell.texts) == 0 && (horizontal || on(n.Attrs["vMerge"])) {
 		return
 	}
 	if horizontal || on(n.Attrs["vMerge"]) {
@@ -302,6 +312,15 @@ func (w *walker) tableCell(n *track.Node, s scope) {
 		return
 	}
 	b := model.Block{Loc: s.loc, Kind: "table_cell", Text: strings.Join(s.cell.texts, "\n"), Hidden: s.hidden, RowSpan: span(n.Attrs["rowSpan"]), ColSpan: cols}
+	if s.firstRow && s.count.rows == 1 {
+		b.Header = "col"
+	} else if s.firstCol && s.row.column == 1 {
+		b.Header = "row"
+	}
+	if len(s.cell.texts) == 0 {
+		w.doc.Cells = append(w.doc.Cells, model.Cell{Loc: b.Loc, Header: b.Header, RowSpan: max(1, b.RowSpan), ColSpan: max(1, b.ColSpan)})
+		return
+	}
 	for _, d := range s.cell.depths {
 		if d != 0 {
 			b.ParagraphDepths = s.cell.depths

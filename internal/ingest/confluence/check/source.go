@@ -354,6 +354,9 @@ func (e *expecter) table(n *xmlverify.Node, p *place) {
 			}
 			at := fmt.Sprintf("%s/c[%d]", row, col)
 			e.handled(c, at)
+			if c.Name == "th" {
+				e.want.MayHandle[c.ID+"/@scope"] = true
+			}
 			e.want.Spans[at] = span
 			e.flow(c, &place{loc: at})
 			col += span[1]

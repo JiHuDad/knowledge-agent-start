@@ -89,6 +89,7 @@ func Verify(ctx context.Context, ref model.SourceRef, path string, saved []byte,
 		if len(d.blocks) != len(got.Blocks) {
 			return fmt.Errorf("대사: 블록 수가 다름: 원본 %d, 결과 %d", len(d.blocks), len(got.Blocks))
 		}
+		want.Cells = d.cells
 		want.Title, want.SourceValues, want.Blocks = d.title, d.values, d.blocks
 		want.Gaps, want.Ignored = got.Gaps, d.ignored
 		want.Status = "ok"
@@ -144,6 +145,9 @@ func matchGaps(want []wanted, got []model.Gap) (problems []string) {
 	}
 	open := map[string][]string{}
 	for _, g := range got {
+		if g.After != "" {
+			problems = append(problems, "Word 누락에 잘못된 after")
+		}
 		k := key(g.Loc, g.Reason, g.Sources)
 		open[k] = append(open[k], g.Detail)
 	}

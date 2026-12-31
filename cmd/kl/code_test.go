@@ -102,15 +102,33 @@ func TestCodeReadRequiresFormatAndExtension(t *testing.T) {
 	write(t, filepath.Join(root, "docs", "a.cpp"), []byte("int f();"))
 	write(t, filepath.Join(root, "src", "b.hxx"), []byte("int f();"))
 	write(t, filepath.Join(root, "src", "c.h"), []byte{0xff})
-	write(t, filepath.Join(root, "src", "d.cpp"), []byte("#if FLAG\nvoid f();\n#endif\n"))
+	write(t, filepath.Join(root, "src", "d.CC"), []byte("#if FLAG\nvoid f();\n#else\n#endif\n"))
 	write(t, filepath.Join(root, "src", "e.c"), []byte("int g(void) {}"))
+	write(t, filepath.Join(root, "src", "guard.HPP"), []byte("#ifndef FOO_H\n#define FOO_H\nclass Foo {};\n#endif\n"))
 	if n, stdout, stderr := kl("read", "--config", cfg, "--out", out); n != exitFindings {
 		t.Fatalf("%d %s %s", n, stdout, stderr)
 	}
 	r := readJSON[report](t, filepath.Join(out, "report.json"))
-	want := map[string]string{"docs:a.cpp": "unsupported", "src:b.hxx": "unsupported", "src:c.h": "failed", "src:d.cpp": "partial", "src:e.c": "ok"}
+	want := map[string]string{"docs:a.cpp": "unsupported", "src:b.hxx": "unsupported", "src:c.h": "failed",
+		"src:d.CC": "partial", "src:e.c": "ok", "src:guard.HPP": "ok"}
 	if !reflect.DeepEqual(statuses(r), want) || len(r.SourceErrors) > 0 {
 		t.Fatal(statuses(r), r.SourceErrors)
+	}
+	guard := readJSON[model.Document](t, filepath.Join(out, "read/src/guard.HPP.json"))
+	if guard.Status != "ok" || len(guard.Gaps) != 0 || len(guard.Blocks) != 4 ||
+		guard.Blocks[0].Kind != "code_other" || guard.Blocks[1].Kind != "code_macro" ||
+		guard.Blocks[2].Kind != "code_type" || guard.Blocks[3].Kind != "code_other" {
+		t.Fatal(guard)
+	}
+	branch := readJSON[model.Document](t, filepath.Join(out, "read/src/d.CC.json"))
+	directives := []model.Block{
+		{Loc: "L1-L1", Kind: "code_other", Text: "#if FLAG"},
+		{Loc: "L3-L3", Kind: "code_other", Text: "#else"},
+		{Loc: "L4-L4", Kind: "code_other", Text: "#endif"},
+	}
+	if branch.Status != "partial" || !reflect.DeepEqual(branch.Blocks, directives) ||
+		len(branch.Gaps) != 1 || branch.Gaps[0].Loc != "L2-L2" || branch.Gaps[0].Reason != "unknown_element" {
+		t.Fatal(branch)
 	}
 	checkGapsMatch(t, out)
 }
@@ -226,5 +244,59 @@ func TestCodeReadSourceMacros(t *testing.T) {
 	write(t, cfg, []byte(config(strings.Replace(sources, "_M2", "'@file'", 1))))
 	if n, _, stderr := kl("read", "--config", cfg, "--out", out); n != exitUsage || !strings.Contains(stderr, "ignore_macros") {
 		t.Fatalf("invalid ignore_macros: %d %s", n, stderr)
+	}
+}
+
+func TestCodeReadDamagedBranchesAndPrototypes(t *testing.T) {
+	root := t.TempDir()
+	cfg, out := filepath.Join(root, "kl.yaml"), filepath.Join(root, "out")
+	write(t, cfg, []byte(config("  - {name: code, type: folder, path: src, format: code}\n")))
+	tests := []struct{ name, src, gaps, reason string }{
+		{"b.h", "#ifndef H\n#define H\nclass A {};", "L1-L1", "macro"},
+		{"c.cpp", "#if FLAG\nint y;", "L1-L1", "macro"},
+		{"d.cpp", "int y;\n#endif\n#else", "L2-L2 L3-L3", "macro"},
+		{"e.cpp", "#if X\n#endif BEGIN_BLOCK(x)\nint y;", "L1-L1 L2-L2", "macro"},
+		{"k.cpp", "#if\n#ifdef\n#endif", "L1-L1 L2-L2 L3-L3", "macro"},
+		{"g.h", "#ifndef H\n#define H\nint f(); BEGIN_PUMP_BLOCK(x)\n#endif", "L3-L3", "unknown_element"},
+		{"i.h", "#ifndef H\n#define H\nint f(); @@@ $$$ garbage\n#endif", "L3-L3", "unknown_element"},
+		{"m.c", "#ifdef WIDE\nvoid f(long a) {\n#else\nvoid f(int a) {\n#endif\n  g();\n}", "L1-L7", "macro"},
+	}
+	for _, tc := range tests {
+		write(t, filepath.Join(root, "src", tc.name), []byte(tc.src))
+	}
+	headers := []string{"pump_controller.h", "complex_macros.h"}
+	for _, name := range headers {
+		write(t, filepath.Join(root, "src", name), sample(t, "src/"+name))
+	}
+	if n, stdout, stderr := kl("read", "--config", cfg, "--out", out); n != exitFindings {
+		t.Fatalf("%d %s %s", n, stdout, stderr)
+	}
+	checkGapsMatch(t, out)
+	for _, tc := range tests {
+		doc := readJSON[model.Document](t, filepath.Join(out, "read/code", tc.name+".json"))
+		var got []string
+		for _, g := range doc.Gaps {
+			if g.Reason != tc.reason {
+				t.Error(tc.name, g)
+			}
+			got = append(got, g.Loc)
+		}
+		if doc.Status != "partial" || strings.Join(got, " ") != tc.gaps {
+			t.Error(tc.name, doc)
+		}
+	}
+	for _, name := range headers {
+		doc := readJSON[model.Document](t, filepath.Join(out, "read/code", name+".json"))
+		want := readJSON[model.Document](t, filepath.Join(samples, "expected/read/code", name+".json"))
+		if doc.Status != want.Status || doc.Ref.SHA256 != want.Ref.SHA256 ||
+			!reflect.DeepEqual(doc.Blocks, want.Blocks) || !reflect.DeepEqual(doc.Ignored, want.Ignored) ||
+			len(doc.Gaps) != len(want.Gaps) {
+			t.Fatal(name, doc)
+		}
+		for i, g := range doc.Gaps {
+			if g.Loc != want.Gaps[i].Loc || g.Reason != want.Gaps[i].Reason {
+				t.Error(name, g)
+			}
+		}
 	}
 }

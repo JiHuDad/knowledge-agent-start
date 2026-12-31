@@ -3,6 +3,7 @@ project: sample-a
 sources:
   - {name: docs, type: folder, path: docs}
   - {name: wiki, type: folder, path: wiki, format: confluence}
+  - {name: code, type: folder, path: src, format: code}
 kinds:
   requirement: REQ
   design: DES
@@ -13,8 +14,27 @@ links:
     from: [design]
     to: [requirement]
   verifies:
-    from: [test]
+    from: [test, test_code]
     to: [requirement]
+  implements:
+    from: [code]
+    to: [design, requirement]
+trace:
+  ref_patterns: ["SRS-[0-9]{3,}", "LEGACY-[A-Z]+-[0-9]+"]
+  link_markers:
+    implements: "Implements:"
+    verifies: "Verifies:"
+    satisfies: "Satisfies:"
+  code_features: {PUMP: ["pump*"], VALVE: ["valve*"]}
+  test_paths: ["*_test.*"]
+  max_questions: 50
+  require:
+    missing_verification: {kind: requirement, link: verifies}
+    missing_design: {kind: requirement, link: satisfies, features: [PUMP, VALVE]}
+    missing_implementation: {kind: requirement, link: implements, features: [PUMP, VALVE]}
+    unsupported_design: {kind: design, link: satisfies}
+    unsupported_test: {kind: test, link: verifies}
+    unsupported_code: {kind: code, link: implements}
 templates: ../../templates/default
 output: knowledge/
 limits:

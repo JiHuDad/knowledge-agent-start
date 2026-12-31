@@ -36,10 +36,17 @@ func anonymousAliases(tags []tag) map[string]tag {
 	return aliases
 }
 
-func splitTags(lines []string, tags []tag) []Span {
+func splitTags(lines []string, tags []tag, guarded bool) []Span {
 	aliases := anonymousAliases(tags)
 	var candidates []Span
 	for _, t := range tags {
+		if t.Kind == "prototype" {
+			// Leave class members to their type and untyped macro calls uncovered.
+			if guarded && t.Scope == "" && t.TypeRef != "" {
+				candidates = append(candidates, prototypeSpan(lines, t))
+			}
+			continue
+		}
 		// Ctags omits end for typedefs. An unterminated body, on the
 		// other hand, has no trustworthy extent and must stay uncovered.
 		if t.End == 0 {
@@ -119,10 +126,13 @@ func splitTags(lines []string, tags []tag) []Span {
 	spans := disjoint(candidates)
 	prev := 0
 	for i, s := range spans {
-		if s.Kind == "code_function" && ambiguousHeader(lines[s.Start-1:s.End]) {
+		// Keep alternative signatures together until the reader can include
+		// the matching directives outside this tag.
+		body := lines[s.Start-1 : s.End]
+		if s.Kind == "code_function" && ambiguousHeader(body) && len(indexBranches(body)) == 0 {
 			spans[i] = Span{Start: s.Start, End: s.End, Reason: "ambiguous_macro",
 				Detail: "함수 헤더의 여러 줄에 호출이 있어 매크로와 함수 이름을 구분할 수 없음"}
-		} else if s.Start > prev+1 {
+		} else if s.Kind != "" && s.Start > prev+1 {
 			extendDeclaration(lines[prev:s.Start-1], &spans[i])
 		}
 		prev = s.End
@@ -161,6 +171,15 @@ func disjoint(spans []Span) []Span {
 		if len(out) > 0 {
 			last := &out[len(out)-1]
 			if s.Start <= last.End {
+				// A second tag on the same line must not hide a rejected declaration.
+				if s.Reason != "" || last.Reason != "" {
+					if s.Reason != "" {
+						last.Reason, last.Detail = s.Reason, s.Detail
+					}
+					last.Kind, last.Headings = "", nil
+					last.End = max(last.End, s.End)
+					continue
+				}
 				// Crossing ranges or two distinct peer declarations on
 				// the same line cannot be assigned to just one symbol.
 				peers := s.Start == last.Start && s.End == last.End && priority(s) == symbol && priority(*last) == symbol
@@ -176,5 +195,36 @@ func disjoint(spans []Span) []Span {
 		}
 		out = append(out, s)
 	}
-	return slices.DeleteFunc(out, func(s Span) bool { return s.Kind == "" })
+	return slices.DeleteFunc(out, func(s Span) bool { return s.Kind == "" && s.Reason == "" })
+}
+
+// A tag can name just one of several alternative signatures. Include the
+// entire intersecting branch group, even when it begins or ends outside the
+// tag. Merge overlapping ranges so each source line has exactly one owner.
+func (groups branches) resolve(spans []Span) []Span {
+	if len(groups) == 0 {
+		return spans
+	}
+	out := make([]Span, 0, len(spans))
+	for _, s := range spans {
+		if s.Kind != "" {
+			end := s.End
+			for line := s.Start; line <= end; line++ {
+				if g := groups[line]; g != nil {
+					s = branchGap(min(s.Start, g.first), max(s.End, g.last))
+				}
+			}
+		}
+		for len(out) > 0 && out[len(out)-1].End >= s.Start {
+			prev := out[len(out)-1]
+			out = out[:len(out)-1]
+			s = branchGap(min(prev.Start, s.Start), max(prev.End, s.End))
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+func branchGap(first, last int) Span {
+	return Span{Start: first, End: last, Reason: "macro", Detail: "조건부 분기에 걸친 심볼의 범위를 확정할 수 없음"}
 }

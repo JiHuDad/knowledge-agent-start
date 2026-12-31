@@ -1,4 +1,11 @@
 {
+  "cells": [
+    {
+      "loc": "body/tbl[1]/r[3]/c[3]",
+      "row_span": 1,
+      "col_span": 1
+    }
+  ],
   "ref": {
     "source": "wiki",
     "path": "펌프 운전 절차.xhtml",
@@ -29,6 +36,7 @@
       ]
     },
     {
+      "header": "col",
       "loc": "body/tbl[1]/r[1]/c[1]",
       "kind": "table_cell",
       "text": "단계",
@@ -39,6 +47,7 @@
       "col_span": 1
     },
     {
+      "header": "col",
       "loc": "body/tbl[1]/r[1]/c[2]",
       "kind": "table_cell",
       "text": "설정값",
@@ -49,6 +58,7 @@
       "col_span": 2
     },
     {
+      "header": "col",
       "loc": "body/tbl[1]/r[2]/c[2]",
       "kind": "table_cell",
       "text": "압력",
@@ -57,6 +67,7 @@
       ]
     },
     {
+      "header": "col",
       "loc": "body/tbl[1]/r[2]/c[3]",
       "kind": "table_cell",
       "text": "시간",

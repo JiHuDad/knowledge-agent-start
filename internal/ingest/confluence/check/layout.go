@@ -567,6 +567,9 @@ func (d *deriver) image(s *stream, n *xmlverify.Node) {
 		detail += ": " + strings.Join(w, " ")
 	}
 	d.report(s.mark(), "image", detail, subtree(n)...)
+	if !s.inCell && s.current == nil {
+		d.doc.Gaps[len(d.doc.Gaps)-1].After = fmt.Sprintf("%s/p[%d]", s.base, s.paragraphs)
+	}
 	var caption func(string, *xmlverify.Node)
 	caption = func(loc string, c *xmlverify.Node) {
 		for _, k := range c.Kids {
@@ -768,6 +771,14 @@ func (d *deriver) table(s *stream, n *xmlverify.Node) {
 	if len(rows) == 0 {
 		d.doc.Ignored["table"]++
 	}
+	// Later data cells can change the direction of an unscoped th.
+	type headingCell struct {
+		row, col, height, width, index int
+		empty                          bool
+		scope                          string
+	}
+	var headers []headingCell
+	dataRows, dataCols := map[int]bool{}, map[int]bool{}
 	taken := map[[2]int]bool{}
 	for r, tr := range rows {
 		row := fmt.Sprintf("%s/r[%d]", loc, r+1)
@@ -811,8 +822,58 @@ func (d *deriver) table(s *stream, n *xmlverify.Node) {
 				}
 			}
 			d.used[c.ID+"/@rowspan"], d.used[c.ID+"/@colspan"] = true, true
-			d.cell(c, fmt.Sprintf("%s/c[%d]", row, col), size)
+			rs, cs := size[0], size[1]
+			at := fmt.Sprintf("%s/c[%d]", row, col)
+			if c.Name == "th" {
+				d.used[c.ID+"/@scope"] = true
+			}
+			index := len(d.doc.Blocks)
+			d.cell(c, at, size)
+			if c.Name == "td" {
+				for i := range rs {
+					dataRows[r+i] = true
+				}
+				for j := range cs {
+					dataCols[col+j] = true
+				}
+			} else {
+				empty := index == len(d.doc.Blocks) || d.doc.Blocks[index].Loc != at
+				if empty {
+					index = len(d.doc.Cells) - 1
+				}
+				headers = append(headers, headingCell{r, col, rs, cs, index, empty, c.Attrs["scope"]})
+			}
 			col += size[1]
+		}
+	}
+	for _, h := range headers {
+		direction := "unknown"
+		switch strings.ToLower(strings.TrimSpace(h.scope)) {
+		case "col", "colgroup":
+			direction = "col"
+		case "row", "rowgroup":
+			direction = "row"
+		case "":
+			direction = "col"
+			for i := h.row; i < h.row+h.height; i++ {
+				if dataRows[i] {
+					direction = "row"
+					break
+				}
+			}
+			if direction == "row" {
+				for j := h.col; j < h.col+h.width; j++ {
+					if dataCols[j] {
+						direction = "unknown"
+						break
+					}
+				}
+			}
+		}
+		if h.empty {
+			d.doc.Cells[h.index].Header = direction
+		} else {
+			d.doc.Blocks[h.index].Header = direction
 		}
 	}
 }
@@ -834,8 +895,11 @@ func (d *deriver) cell(n *xmlverify.Node, loc string, size [2]int) {
 	}
 	if b.Text != "" {
 		d.doc.Blocks = slices.Insert(d.doc.Blocks, at, b) // 칸이 안쪽 블록보다 앞선다.
-	} else if !s.sawStructure && len(d.doc.Gaps) == gaps {
-		d.doc.Ignored[n.Name]++
+	} else {
+		d.doc.Cells = append(d.doc.Cells, model.Cell{Loc: loc, RowSpan: size[0], ColSpan: size[1]})
+		if !s.sawStructure && len(d.doc.Gaps) == gaps {
+			d.doc.Ignored[n.Name]++
+		}
 	}
 }
 

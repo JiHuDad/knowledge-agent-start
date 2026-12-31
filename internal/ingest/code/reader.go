@@ -123,8 +123,45 @@ func loc(start, end int) string { return fmt.Sprintf("L%d-L%d", start, end) }
 var (
 	include     = regexp.MustCompile(`^#\s*include\b`)
 	macroLine   = regexp.MustCompile(`^(#|[A-Z_][A-Z_0-9]*\s*(\(|$))`)
-	conditional = regexp.MustCompile(`^#\s*(if|ifdef|ifndef|endif)\b`)
+	conditional = regexp.MustCompile(`^#\s*(if|ifdef|ifndef|elif|else|endif)\b`)
+	guardStart  = regexp.MustCompile(`^#\s*ifndef\s+([A-Za-z_][A-Za-z_0-9]*)$`)
+	guardDefine = regexp.MustCompile(`^#\s*define\s+([A-Za-z_][A-Za-z_0-9]*)\b`)
+	guardEnd    = regexp.MustCompile(`^#\s*endif$`)
 )
+
+func onlyIncludeGuard(lines []string) bool {
+	var name string
+	defined, closed := false, false
+	var lex lineLexer
+	for _, line := range lines {
+		text := lex.code(line)
+		if text == "" {
+			continue
+		}
+		switch {
+		case closed:
+			return false
+		case name == "":
+			m := guardStart.FindStringSubmatch(text)
+			if m == nil {
+				return false
+			}
+			name = m[1]
+		case !defined:
+			m := guardDefine.FindStringSubmatch(text)
+			if m == nil || m[1] != name {
+				return false
+			}
+			defined = true
+		case conditional.MatchString(text):
+			if !guardEnd.MatchString(text) {
+				return false
+			}
+			closed = true
+		}
+	}
+	return closed
+}
 
 // Only inspect lines outside indexed bodies. A comment or blank line inside
 // a type or function already belongs to that block, verbatim.
@@ -172,41 +209,106 @@ func classifyLines(lines []string) []string {
 	return reasons
 }
 
-// Comments between paired directives in an unindexed interval belong
-// to the macro gap. Blank lines and includes retain their own accounting.
-func keepConditionalComments(lines, kinds []string) {
-	depth, start := 0, 0
-	for i, kind := range kinds {
-		if kind != "" {
+// Every directive in a group shares its final validity and extent. Pair
+// across the entire file, including lines claimed by the symbol index.
+type branchGroup struct {
+	first, last     int
+	valid, seenElse bool
+}
+
+type branches map[int]*branchGroup
+
+func indexBranches(lines []string) branches {
+	groups := make(branches)
+	var stack []*branchGroup
+	var lex lineLexer
+	for i, line := range lines {
+		code := lex.code(line)
+		if !strings.HasPrefix(code, "#") {
 			continue
 		}
-		match := conditional.FindStringSubmatch(strings.TrimSpace(lines[i]))
-		if match == nil {
+		m := conditional.FindStringSubmatch(code)
+		if m == nil {
 			continue
 		}
-		if match[1] != "endif" {
-			if depth == 0 {
-				start = i
+		n := i + 1
+		arg := strings.TrimSpace(code[len(m[0]):])
+		var group *branchGroup
+		switch m[1] {
+		case "if", "ifdef", "ifndef":
+			valid := arg != ""
+			if m[1] != "if" {
+				valid = macroIdentifier.MatchString(arg)
 			}
-			depth++
-		} else if depth > 0 {
-			depth--
-			if depth == 0 {
-				for j := start; j < i; j++ {
-					if kinds[j] == "comment" {
-						kinds[j] = "macro"
-					}
-				}
+			group = &branchGroup{first: n, valid: valid}
+			stack = append(stack, group)
+		default:
+			if len(stack) == 0 {
+				groups[n] = &branchGroup{first: n, last: n}
+				continue
+			}
+			group = stack[len(stack)-1]
+			switch m[1] {
+			case "elif":
+				group.valid = group.valid && !group.seenElse && arg != ""
+			case "else":
+				group.valid = group.valid && !group.seenElse && arg == ""
+				group.seenElse = true
+			case "endif":
+				group.valid = group.valid && arg == ""
+				stack = stack[:len(stack)-1]
 			}
 		}
+		group.valid = group.valid && lex.until == ""
+		group.last = n
+		groups[n] = group
+	}
+	for _, group := range stack {
+		group.valid = false
+	}
+	return groups
+}
+
+func (groups branches) appendDirective(doc *model.Document, line int, text string) {
+	if !groups[line].valid {
+		doc.Gaps = append(doc.Gaps, model.Gap{Loc: loc(line, line), Reason: "macro", Detail: "조건부 지시문의 문법 또는 짝이 올바르지 않음"})
+		return
+	}
+	doc.Blocks = append(doc.Blocks, model.Block{Loc: loc(line, line), Kind: "code_other", Text: text})
+}
+
+// An ambiguous macro span can cross branch boundaries. Keep the splitter's
+// explanation for each remaining range without claiming the directives.
+func (groups branches) appendSplitGap(doc *model.Document, lines []string, s Span) {
+	if s.Reason == "macro" || len(groups) == 0 {
+		doc.Gaps = append(doc.Gaps, model.Gap{Loc: loc(s.Start, s.End), Reason: s.Reason, Detail: s.Detail})
+		return
+	}
+	start := s.Start
+	for line := s.Start; line <= s.End; line++ {
+		if groups[line] == nil {
+			continue
+		}
+		if start < line {
+			doc.Gaps = append(doc.Gaps, model.Gap{Loc: loc(start, line-1), Reason: s.Reason, Detail: s.Detail})
+		}
+		groups.appendDirective(doc, line, lines[line-1])
+		start = line + 1
+	}
+	if start <= s.End {
+		doc.Gaps = append(doc.Gaps, model.Gap{Loc: loc(start, s.End), Reason: s.Reason, Detail: s.Detail})
 	}
 }
 
 // Account for the interval before the next span. Return the number of
 // contiguous leading comment lines to include in that span.
-func uncovered(doc *model.Document, lines []string, first int, nextKind string) int {
+func (groups branches) uncovered(doc *model.Document, lines []string, first int, nextKind string) int {
 	kinds := classifyLines(lines)
-	keepConditionalComments(lines, kinds)
+	for i := range kinds {
+		if groups[first+i] != nil {
+			kinds[i] = "conditional"
+		}
+	}
 	end := len(lines)
 	switch nextKind {
 	case "code_function", "code_type", "code_const", "code_macro":
@@ -216,6 +318,10 @@ func uncovered(doc *model.Document, lines []string, first int, nextKind string) 
 	}
 	for i := 0; i < end; {
 		switch kinds[i] {
+		case "conditional":
+			groups.appendDirective(doc, first+i, lines[i])
+			i++
+			continue
 		case "comment":
 			start := i
 			for i < end && kinds[i] == "comment" {
@@ -231,8 +337,8 @@ func uncovered(doc *model.Document, lines []string, first int, nextKind string) 
 		}
 		start := i
 		reason := "unknown_element"
-		for i < end && (kinds[i] == "" || kinds[i] == "macro") {
-			if kinds[i] == "macro" || macroLine.MatchString(strings.TrimSpace(lines[i])) {
+		for i < end && kinds[i] == "" {
+			if macroLine.MatchString(strings.TrimSpace(lines[i])) {
 				reason = "macro"
 			}
 			i++
@@ -248,16 +354,20 @@ func assemble(doc *model.Document, lines []string, spans []Span) error {
 		if s.Start < next || s.End < s.Start || s.End > len(lines) || (s.Kind == "") == (s.Reason == "") {
 			return fmt.Errorf("code: 잘못된 분할 결과 %s", loc(s.Start, s.End))
 		}
-		s.Start -= uncovered(doc, lines[next-1:s.Start-1], next, s.Kind)
-		where := loc(s.Start, s.End)
+		next = s.End + 1
+	}
+	groups := indexBranches(lines)
+	next = 1
+	for _, s := range groups.resolve(spans) {
+		s.Start -= groups.uncovered(doc, lines[next-1:s.Start-1], next, s.Kind)
 		if s.Reason != "" {
-			doc.Gaps = append(doc.Gaps, model.Gap{Loc: where, Reason: s.Reason, Detail: s.Detail})
+			groups.appendSplitGap(doc, lines, s)
 		} else {
-			doc.Blocks = append(doc.Blocks, model.Block{Loc: where, Kind: s.Kind, Headings: s.Headings, Text: strings.Join(lines[s.Start-1:s.End], "\n")})
+			doc.Blocks = append(doc.Blocks, model.Block{Loc: loc(s.Start, s.End), Kind: s.Kind, Headings: s.Headings, Text: strings.Join(lines[s.Start-1:s.End], "\n")})
 		}
 		next = s.End + 1
 	}
-	uncovered(doc, lines[next-1:], next, "")
+	groups.uncovered(doc, lines[next-1:], next, "")
 	if len(doc.Gaps) > 0 {
 		doc.Status = "partial"
 	}

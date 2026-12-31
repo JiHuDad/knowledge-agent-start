@@ -270,7 +270,9 @@ func ParseItem(file string, data []byte, cfg *Config) (*Item, []Issue) {
 	}
 
 	// Validate kind & id against config rules.
-	if cfg != nil {
+	if item.Kind == CodeFormat || item.Kind == "test_code" {
+		issues = append(issues, Issue{File: file, Line: item.KindLine, Code: "item.unknown_kind", Message: "code and test_code are reserved link roles"})
+	} else if cfg != nil {
 		if item.Kind != "" {
 			if _, ok := cfg.Kinds[item.Kind]; !ok {
 				issues = append(issues, Issue{

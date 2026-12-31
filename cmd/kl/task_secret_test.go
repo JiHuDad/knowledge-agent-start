@@ -310,7 +310,8 @@ func TestTaskMergedNestedAndWrapped(t *testing.T) {
 	x.calls(t, strings.Repeat("audit", 10))
 	x.noSecret(t, marker)
 	input := taskBytes(t, x.log+".stdin")
-	if bytes.Contains(input, []byte(marker)) || bytes.Count(input, []byte(keep)) != 10 {
+	// 5 files x 2 attempts (10), plus 1 Markdown col_headers reference attached to "유지" x 2 attempts (2) = 12.
+	if bytes.Contains(input, []byte(marker)) || bytes.Count(input, []byte(keep)) != 12 {
 		t.Fatal("unexpected CLI input")
 	}
 	x.invoke(t, 1, "check")

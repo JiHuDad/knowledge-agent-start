@@ -1,0 +1,60 @@
+# 견본 A 규칙 기반 언급(mentions) 및 원문 기준 전수 대조 기대값 (T197)
+# 근거: plan/design/2-trace.md 3절 ([언급과 관계], [원문 기준])
+# 스캔 범위: samples/a/expected/read/{code,docs,wiki}/*.json (28개 파일, 비비밀 블록 130개)
+#            samples/a/expected/items/*.md (19개 파일 본문 body)
+
+summary:
+  read_files_scanned: 28
+  read_blocks_scanned: 130
+  item_files_scanned: 19
+  kind_id_mentions: 3
+  org_id_mentions: 0
+  table_row_mentions: 0
+  body_only_reference_warnings: 0
+
+mentions:
+  - id: "REQ-PUMP-007"
+    id_type: kind_id
+    valid_item: true
+    source: code
+    path: pump_controller.cpp
+    sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+    loc: "L8-L15"
+    block_kind: code_function
+    symbol: "code:pump_controller.cpp#sample::pump::PumpController::checkPressure(double bar)"
+    context: attached_comment
+    has_link_marker: false
+    quote: "// REQ-PUMP-007"
+    effect: "mentions 기록 + rule:R1 hypothesis 후보(implements)"
+
+  - id: "REQ-PUMP-999"
+    id_type: kind_id
+    valid_item: false
+    source: code
+    path: pump_controller.cpp
+    sha256: 1c267872ac0730a22cd4e3cfedbd60ee40c735a2684f9642656e3d3338175c35
+    loc: "L28-L31"
+    block_kind: code_function
+    symbol: "code:pump_controller.cpp#sample::pump::PumpController::flushLog()"
+    context: attached_comment
+    has_link_marker: false
+    quote: "// REQ-PUMP-999"
+    effect: "mentions 기록 + rule:R3 broken_reference(fact)"
+
+  - id: "REQ-PUMP-007"
+    id_type: kind_id
+    valid_item: true
+    source: code
+    path: pump_controller_test.cpp
+    sha256: 5223c4faa172ef3cf011a386758d39dd214a209575689c53bbb4fe2275fd1ab1
+    loc: "L8-L13"
+    block_kind: code_function
+    symbol: "code:pump_controller_test.cpp#sample::pump::testOverpressureStopsPump()"
+    context: attached_comment
+    has_link_marker: false
+    quote: "// REQ-PUMP-007"
+    effect: "mentions 기록 + rule:R1 hypothesis 후보(verifies)"
+
+org_refs: []
+table_rows: []
+warnings: []

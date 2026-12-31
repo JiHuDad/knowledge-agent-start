@@ -34,7 +34,7 @@ func Verify(ctx context.Context, ref model.SourceRef, path string, saved []byte,
 	if err := exactKeys(saved, got); err != nil {
 		return fmt.Errorf("대사: %w", err)
 	}
-	if got.Ref != ref || got.Title != "" || got.PageID != "" || got.SpaceID != "" || got.SpaceKey != "" || got.Trace != nil {
+	if got.Ref != ref || got.Title != "" || got.PageID != "" || got.SpaceID != "" || got.SpaceKey != "" || got.Trace != nil || len(got.Cells) > 0 {
 		return errors.New("대사: 문서 정보가 원본과 다름")
 	}
 	if err := ctx.Err(); err != nil {

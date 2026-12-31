@@ -42,7 +42,18 @@ func (s CtagsSplitter) Split(ctx context.Context, lines []string) ([]Span, error
 	if !Supports("src"+ext) || filepath.Ext(ext) != ext {
 		return nil, fmt.Errorf("code: 잘못된 확장자 %q", ext)
 	}
-	args := []string{"--options=NONE", "--output-format=json", "--fields=+neKSZ"}
+	// Ctags' extension maps vary by platform and build (notably .CC and .HPP).
+	language := "C++"
+	if strings.EqualFold(ext, ".c") {
+		language = "C"
+	}
+	args := []string{"--options=NONE", "--output-format=json", "--fields=+neKSZ", "--language-force=" + language}
+	// Request prototypes only for headers whose sole conditional is a guard.
+	// Declarations in alternative branches must remain gaps.
+	guarded := strings.HasPrefix(strings.ToLower(ext), ".h") && onlyIncludeGuard(lines)
+	if guarded {
+		args = append(args, "--kinds-C++=+p")
+	}
 	if len(s.IgnoreMacros) > 0 {
 		// -I also accepts file references and replacements. Validate even
 		// when the splitter is called without a kl.yaml.
@@ -94,7 +105,7 @@ func (s CtagsSplitter) Split(ctx context.Context, lines []string) ([]Span, error
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", errCtags, err)
 	}
-	return splitTags(lines, tags), nil
+	return splitTags(lines, tags, guarded), nil
 }
 
 // A successful empty stream means no symbols. Never use a partial index
@@ -124,4 +135,43 @@ func readTags(r io.Reader, n int) ([]tag, error) {
 		}
 		tags = append(tags, t)
 	}
+}
+
+// Older JSON producers can omit end or emit zero. In either case use the
+// source terminator, never a semicolon in a comment or a default argument.
+func prototypeSpan(lines []string, t tag) Span {
+	var lex lineLexer
+	limit := t.End
+	if limit == 0 {
+		limit = len(lines)
+	}
+	depth := 0
+	closed := false
+	for n := t.Line; n <= limit; n++ {
+		code := lex.code(lines[n-1])
+		// Without end, don't borrow a semicolon from a later declaration.
+		if strings.HasPrefix(code, "#") || t.End == 0 && closed && code != "" && !strings.HasPrefix(code, ";") {
+			break
+		}
+		for i, c := range code {
+			switch c {
+			case '(':
+				depth++
+				closed = false
+			case ')':
+				depth--
+				closed = depth == 0
+			case ';':
+				if depth > 0 {
+					continue
+				}
+				if closed && i == len(code)-1 && lex.until == "" && (t.End == 0 || t.End == n) {
+					return Span{Start: t.Line, End: n, Kind: "code_other",
+						Headings: []string{t.Name + comma.ReplaceAllString(t.Signature, ", ")}}
+				}
+				return Span{Start: t.Line, End: n, Reason: "unknown_element", Detail: "원형 선언 뒤의 구문을 구분할 수 없음"}
+			}
+		}
+	}
+	return Span{Start: t.Line, End: max(t.Line, t.End), Reason: "unknown_element", Detail: "원형 선언의 끝을 확인할 수 없음"}
 }

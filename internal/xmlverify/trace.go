@@ -124,11 +124,19 @@ func Check(units []Unit, want Expectation, saved []byte) (problems []string) {
 	for _, u := range units {
 		byID[u.ID] = u
 	}
+	for i, c := range doc.Cells {
+		if size, ok := want.Spans[c.Loc]; !ok || size != [2]int{c.RowSpan, c.ColSpan} {
+			bad("cells[%d]: 빈 칸 위치·병합이 원본과 다름 %s", i, c.Loc)
+		}
+	}
 	for _, p := range want.Instructions {
 		byID[p.ID] = Unit{ID: p.ID, Kind: PI, Element: p.Owner, Value: p.Value}
 	}
 	reported := Reported(doc.Gaps)
 	for i, g := range doc.Gaps {
+		if g.After != "" && (g.Reason != "image" || !paragraph.MatchString(g.After) || paragraph.ReplaceAllString(g.After, "") != g.Loc) {
+			bad("gaps[%d]: 그림의 문단 위치가 부모 위치와 다름 %s", i, g.After)
+		}
 		var texts, attrs, textIDs, attrIDs []string
 		for _, id := range g.Sources {
 			u, ok := byID[id]

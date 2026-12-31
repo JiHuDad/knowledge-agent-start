@@ -849,7 +849,7 @@ func (w *walker) drawing(loc string, n *track.Node) {
 func (w *walker) table(loc string, n *track.Node) {
 	w.attributes(loc, n)
 	rows := 0
-	origin := map[int]int{} // 시작 열 → 세로 병합 시작 블록(-1이면 글 없는 시작 칸)
+	origin := map[int]int{} // 시작 열 → 세로 병합 시작 블록(-2 이하이면 Cells의 -2-index 위치)
 	w.each(loc, n, func(k *track.Node) bool {
 		switch k.Name {
 		case "w:tblPr", "w:tblGrid":
@@ -896,6 +896,10 @@ func (w *walker) row(loc string, n *track.Node, origin map[int]int) {
 			hiddenRow = *v
 		}
 	}
+	header := ""
+	if h := toggle(trPr, "w:tblHeader"); h != nil && *h {
+		header = "col"
+	}
 	last := -1 // 가로 병합(hMerge)의 시작 블록
 	w.each(loc, n, func(k *track.Node) bool {
 		switch k.Name {
@@ -932,10 +936,14 @@ func (w *walker) row(loc string, n *track.Node, origin map[int]int) {
 				if start >= 0 {
 					b := &w.doc.Blocks[start]
 					b.RowSpan = max(b.RowSpan, 1) + 1
+				} else if start <= -2 {
+					w.doc.Cells[-2-start].RowSpan++
 				}
 			} else if last >= 0 {
 				b := &w.doc.Blocks[last]
 				b.ColSpan = max(b.ColSpan, 1) + span
+			} else if last <= -2 {
+				w.doc.Cells[-2-last].ColSpan += span
 			}
 			if hasContent(k) {
 				w.drop(at, "unsupported", "병합에 가려진 칸", k)
@@ -944,6 +952,13 @@ func (w *walker) row(loc string, n *track.Node, origin map[int]int) {
 			}
 		default:
 			i := w.cell(at, k, hiddenRow)
+
+			if i < 0 {
+				i = -2 - len(w.doc.Cells)
+				w.doc.Cells = append(w.doc.Cells, model.Cell{Loc: at, RowSpan: 1, ColSpan: span, Header: header})
+			} else {
+				w.doc.Blocks[i].Header = header
+			}
 			if i >= 0 && span > 1 {
 				w.doc.Blocks[i].ColSpan = span
 			}

@@ -83,6 +83,8 @@
       ]
     },
     {
+      "header": "col",
+      "table": "L11",
       "loc": "L11-L11/c[1]",
       "kind": "table_cell",
       "text": "식",
@@ -91,6 +93,8 @@
       ]
     },
     {
+      "header": "col",
+      "table": "L11",
       "loc": "L11-L11/c[2]",
       "kind": "table_cell",
       "text": "뜻",
@@ -99,6 +103,7 @@
       ]
     },
     {
+      "table": "L11",
       "loc": "L13-L13/c[1]",
       "kind": "table_cell",
       "text": "a \\| b",
@@ -107,6 +112,7 @@
       ]
     },
     {
+      "table": "L11",
       "loc": "L13-L13/c[2]",
       "kind": "table_cell",
       "text": "또는",
